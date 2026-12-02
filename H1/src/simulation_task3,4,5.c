@@ -87,6 +87,7 @@ static void velocity_verlet_one_step(
 
 int run_simulation(
     FILE* output_file,
+    FILE* trajectory_file,
     double** positions,
     double** velocities,
     double** forces,
@@ -110,7 +111,9 @@ int run_simulation(
   calculate(&potential_energy, &virial, forces, positions, *cell_length, N_ATOMS);
 
   for (unsigned int step = 0; step < steps; step++) {
-    printf("Simulation running step %u/%u\n", step + 1, steps);
+    if (step % 1000 == 0 || step == steps - 1) {
+        printf("Simulation running step %u/%u\n", step + 1, steps);
+    }
 
     velocity_verlet_one_step(
         forces,
@@ -147,18 +150,33 @@ int run_simulation(
         *cell_length,
         lattice_parameter);
 
-    // Save positions of the first three atoms
+    // Save positions of the first three atoms to the CSV
     for (int i = 0; i < 3; i++) {
-      for (int d = 0; d < 3; d++) {
-        fprintf(output_file, ",%.17g", positions[i][d]);
-      }
+        for (int d = 0; d < 3; d++) {
+            fprintf(output_file, ",%.17g", positions[i][d]);
+        }
     }
+
+    fprintf(output_file, "\n");
 
     fprintf(output_file, "\n");
 
     // No scaling during NVE simulation
     if (!thermostat && !barostat) {
-      continue;
+
+        // Save one XYZ frame every 10 timesteps.
+        if (trajectory_file != NULL && (step + 1) % 10 == 0) {
+            write_xyz(
+                trajectory_file,
+                "Al",
+                positions,
+                velocities,
+                *cell_length,
+                N_ATOMS
+            );
+        }
+
+        continue;
     }
 
     double alpha_T = 1.0;

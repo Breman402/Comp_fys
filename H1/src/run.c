@@ -1,10 +1,6 @@
 #include "tasks.h"
 
-#define RUN_TASK_1 0
-#define RUN_TASK_2 0
-#define RUN_TASK_3 0
-#define RUN_TASK_4 1
-
+// Macros for running what tasks are found in tasks.h
 int run(int argc, char* argv[]) {
   
   
@@ -30,6 +26,12 @@ int run(int argc, char* argv[]) {
   fprintf(stdout, "Starting task4\n");
   if (RUN_TASK_4 && task4() != 0) {
     fprintf(stderr, "Error occurred while running task4\n");
+    return 1;
+  }
+
+  fprintf(stdout, "Starting task5\n");
+  if (RUN_TASK_5 && task5() != 0) {
+    fprintf(stderr, "Error occurred while running task5\n");
     return 1;
   }
 

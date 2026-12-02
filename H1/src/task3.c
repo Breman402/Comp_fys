@@ -25,6 +25,7 @@ int task3(void)
 
     FILE *equilibration_file = NULL;
     FILE *production_file = NULL;
+    FILE *trajectory_file = NULL;
 
     if (!positions || !velocities || !forces) {
         fprintf(stderr, "Memory allocation failed\n");
@@ -54,6 +55,7 @@ int task3(void)
 
     if (run_simulation(
         equilibration_file,
+        NULL, // No trajectory output during equilibration
         positions,
         velocities,
         forces,
@@ -79,8 +81,10 @@ int task3(void)
      */
 
     production_file = fopen("H1_task3_prod.csv", "w");
+    trajectory_file = fopen("H1_task3_prod.xyz", "w");
 
-    if (production_file == NULL) {
+    if (production_file == NULL || trajectory_file == NULL) {
+        fprintf(stderr, "Failed to open production files\n");
         goto cleanup;
     }
 
@@ -88,6 +92,7 @@ int task3(void)
 
     if (run_simulation(
         production_file,
+        trajectory_file, // Save atomic trajectories during NVE
         positions,
         velocities,
         forces,
@@ -97,7 +102,7 @@ int task3(void)
         EQUILIBRATION_STEPS * timeStep,
         0, // Thermostat disabled
         0, // Barostat disabled
-        T_EQ, // Ignored during NVE, but required by the shared interface
+        T_EQ,
         P_EQ
     ) != 0) {
         goto cleanup;
@@ -113,6 +118,10 @@ cleanup:
 
     if (production_file != NULL) {
         fclose(production_file);
+    }
+
+    if (trajectory_file != NULL) {
+        fclose(trajectory_file);
     }
 
     destroy_2D_array(positions);

@@ -15,6 +15,7 @@ void write_csv_header(FILE *output_file);
 
 int run_simulation(
     FILE *output_file,
+    FILE *trajectory_file,
     double **positions,
     double **velocities,
     double **forces,

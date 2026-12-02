@@ -36,6 +36,7 @@ int task4(void) {
   double** forces = create_2D_array(N_ATOMS, 3);
 
   FILE* output_file = NULL;
+  FILE* trajectory_file = NULL;
 
   if (!positions || !velocities || !forces) {
     fprintf(stderr, "Memory allocation failed\n");
@@ -65,6 +66,7 @@ int task4(void) {
 
   if (run_simulation(
           output_file,
+          NULL,  // No trajectory output during melting
           positions,
           velocities,
           forces,
@@ -97,6 +99,7 @@ int task4(void) {
 
   if (run_simulation(
           output_file,
+          NULL,  // No trajectory output during equilibration
           positions,
           velocities,
           forces,
@@ -123,9 +126,10 @@ int task4(void) {
    */
 
   output_file = fopen("H1_task4_prod.csv", "w");
+  trajectory_file = fopen("H1_task4_prod.xyz", "w");
 
-  if (output_file == NULL) {
-    perror("Failed to open production CSV");
+  if (output_file == NULL || trajectory_file == NULL) {
+    fprintf(stderr, "Failed to open production files\n");
     goto cleanup;
   }
 
@@ -133,6 +137,7 @@ int task4(void) {
 
   if (run_simulation(
           output_file,
+          trajectory_file,  // Save trajectories during NVE
           positions,
           velocities,
           forces,
@@ -153,6 +158,10 @@ cleanup:
 
   if (output_file != NULL) {
     fclose(output_file);
+  }
+
+  if (trajectory_file != NULL) {
+    fclose(trajectory_file);
   }
 
   destroy_2D_array(positions);
