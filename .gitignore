@@ -1,7 +1,6 @@
 .vscode/
 .venv/
 build/
-*.pdf
 C-introduction/C3/test/program
 C-introduction/C3/test/run-test
 C-introduction/C3/test/obj/
@@ -14,5 +13,4 @@ C-introduction/C4/library/run-test
 H1/H1
 H1/run-test
 H1/results/
-!H1/analysis/figures/**/*.pdf
 __pycache__/
