@@ -34,7 +34,7 @@ endif
 LOCAL_LIB_FLAG := $(if $(wildcard $(LOCAL)/lib),-L$(LOCAL)/lib)
 
 LIB := $(LOCAL_LIB_FLAG) -L$(LIBDIR) -lm -lgsl -lgslcblas -lnep
-OBJ := $(OBJDIR)/tools.o $(OBJDIR)/lattice.o $(OBJDIR)/potential.o $(OBJDIR)/task1.o $(OBJDIR)/task2.o $(OBJDIR)/task3.o $(OBJDIR)/simulation_task3,4,5.o $(OBJDIR)/task4.o $(OBJDIR)/task5.o $(OBJDIR)/task6.o $(OBJDIR)/run.o
+OBJ := $(OBJDIR)/tools.o $(OBJDIR)/lattice.o $(OBJDIR)/potential.o $(OBJDIR)/task1.o $(OBJDIR)/task2.o $(OBJDIR)/task3.o $(OBJDIR)/md_simulation.o $(OBJDIR)/task4.o $(OBJDIR)/task5.o $(OBJDIR)/task6.o $(OBJDIR)/run.o
 OBJ_LIB := $(OBJ_NEP_DIR)/nep.o $(OBJ_NEP_DIR)/interface.o
 CXXFLAGS := -DUSE_TABLE_FOR_RADIAL_FUNCTIONS -O3 -fPIC -Iinclude -Isrc/nepc
 MAIN := $(OBJDIR)/main.o

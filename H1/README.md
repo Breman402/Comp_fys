@@ -33,8 +33,12 @@ H1/
     └── figures/task1..6/  generated PDF figures (committed)
 ```
 
-Run `make` to compile, then `./H1` from this directory (which tasks run is
-set in `include/tasks.h`). Output paths are defined in `include/paths.h`.
+Run `make` to compile, then `./H1` from this directory. All parameters
+(which tasks run, time step, temperatures, durations, task 2 time steps,
+analysis settings) are set in
+`include/config.h`; the Python scripts read the numeric ones from there.
+Output paths are defined in `include/paths.h`. Every run uses the same
+equilibration (20 ps) and production (80 ps) times from `config.h`; task 4 adds a 20 ps melt.
 Run `make plots` to regenerate all figures from `results/`.
 `make clean` removes `build/` and the binary; `make distclean` also removes `results/`.
 

@@ -14,18 +14,17 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import figures_dir, results_dir
+from common import CONFIG, figures_dir, results_dir
 
-# Match the settings in task6.c.
-N_ATOMS = 256
-TRAJECTORY_DT_PS = 0.01
-CHUNK_SIZE = 2000
-MAX_LAG = 500  # 5 ps
+# All values come from include/config.h.
+N_ATOMS = 4 * int(CONFIG["N_CELLS"]) ** 3
+TRAJECTORY_DT_PS = CONFIG["MD_TIMESTEP_PS"] * CONFIG["TRAJECTORY_STRIDE"]
+CHUNK_SIZE = int(CONFIG["TASK6_CHUNK_SIZE"])
+MAX_LAG = int(CONFIG["TASK6_MAX_LAG"])
 ZOOM_TIME_PS = 0.5
 
-# Constants used in simulation.c (atomic simulation units).
-KB = 8.617333262e-5  # eV/K
-AL_MASS = 26.9815 / 9649.0  # eV ps^2 / Angstrom^2
+KB = CONFIG["KB_EV_PER_K"]  # eV/K
+AL_MASS = CONFIG["AL_MASS_AMU"] / CONFIG["AU_FACTOR"]  # eV ps^2 / Angstrom^2
 
 XYZ_FILE = results_dir("task4") / "prod.xyz"
 DIRECT_FILE = results_dir("task6") / "direct.csv"

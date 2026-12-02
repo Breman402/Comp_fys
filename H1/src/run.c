@@ -14,11 +14,7 @@ static int make_results_dirs(void) {
   return 0;
 }
 
-// Macros for running what tasks are found in tasks.h
-// E.g
-//   #define RUN_TASK_1 0
-//   #define RUN_TASK_2 1
-//   ...
+// Which tasks run, and with what parameters, is set in config.h.
 int run(int argc, char* argv[]) {
   if (make_results_dirs() != 0) return 1;
 
@@ -31,10 +27,13 @@ int run(int argc, char* argv[]) {
   }
 
   if (RUN_TASK_2) {
-    fprintf(stdout, "Starting task2 with equilibrium lattice parameter %.3f\n", EQUILIBRIUM_LATTICE_PARAMETER);
-    if (task2(EQUILIBRIUM_LATTICE_PARAMETER) != 0) {
-      fprintf(stderr, "Error occurred while running task2\n");
-      return 1;
+    const double timesteps[] = TASK2_TIMESTEPS_PS;
+    for (size_t i = 0; i < sizeof(timesteps) / sizeof(timesteps[0]); i++) {
+      fprintf(stdout, "Starting task2 with dt = %g ps\n", timesteps[i]);
+      if (task2(EQUILIBRIUM_LATTICE_PARAMETER, timesteps[i]) != 0) {
+        fprintf(stderr, "Error occurred while running task2\n");
+        return 1;
+      }
     }
   }
 

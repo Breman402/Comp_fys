@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import figures_dir, results_dir
+from common import CONFIG, figures_dir, results_dir
 
 
 def analyze(filename, output_dir, equilibration):
@@ -13,11 +13,11 @@ def analyze(filename, output_dir, equilibration):
     fig, ax = plt.subplots(3, 1, sharex=True, figsize=(10, 8))
 
     ax[0].plot(df["time"], df["temperature"])
-    ax[0].axhline(773.15, color="red", linestyle="--")
+    ax[0].axhline(CONFIG["SOLID_TEMPERATURE_K"], color="red", linestyle="--")
     ax[0].set_ylabel("Temperature [K]")
 
     ax[1].plot(df["time"], df["pressure_bar"])
-    ax[1].axhline(1.0, color="red", linestyle="--")
+    ax[1].axhline(CONFIG["PRESSURE_BAR"], color="red", linestyle="--")
     ax[1].set_ylabel("Pressure [bar]")
 
     ax[2].plot(df["time"], df["lattice_parameter"])
@@ -99,18 +99,11 @@ def analyze(filename, output_dir, equilibration):
 
 def main():
     output_dir = figures_dir("task3")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    run_dir = results_dir("task3")
 
-    analyze(
-        results_dir("task3") / "equ.csv",
-        output_dir,
-        equilibration=True
-    )
-
-    analyze(
-        results_dir("task3") / "prod.csv",
-        output_dir,
-        equilibration=False
-    )
+    analyze(run_dir / "equ.csv", output_dir, equilibration=True)
+    analyze(run_dir / "prod.csv", output_dir, equilibration=False)
 
     print(f"Results saved to {output_dir}/")
 

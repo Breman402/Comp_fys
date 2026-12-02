@@ -2,8 +2,7 @@
 
 #include <stdio.h>
 
-// Convert pressure from bar to the internal units (eV / Å^3).
-#define BAR_TO_INTERNAL (1e5 * 1e-30 / 1.602176634e-19)
+#include "config.h"
 
 void initialize_system(
     double** positions,

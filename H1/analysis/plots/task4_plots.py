@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import figures_dir, results_dir
+from common import CONFIG, figures_dir, results_dir
 
 RESULTS = results_dir("task4")
 OUTPUT_DIR = figures_dir("task4")
@@ -13,8 +13,8 @@ CSV_FILES = {
     "Production (NVE)": "prod.csv",
 }
 
-TARGET_TEMPERATURE_K = 973.15  # Task 4 equilibration target (700 C)
-TARGET_PRESSURE_BAR = 1.0
+TARGET_TEMPERATURE_K = CONFIG["LIQUID_TEMPERATURE_K"]
+TARGET_PRESSURE_BAR = CONFIG["PRESSURE_BAR"]
 SMOOTHING_WINDOW_PS = 0.5  # Moving average; does not affect reported means
 
 REQUIRED_COLUMNS = {
@@ -140,7 +140,7 @@ save_plot("Task4_energy_conservation.pdf")
 # --------------------------------------------------
 # Figure 6: Unwrapped particle positions during NVE
 # --------------------------------------------------
-particle_indices = [i for i in range(3)
+particle_indices = [i for i in range(4)
                     if all(f"{axis}_{i}" in production.columns for axis in "xyz")]
 if particle_indices:
     fig, axes = plt.subplots(len(particle_indices), 1, figsize=(11, 3 * len(particle_indices)),

@@ -1,24 +1,13 @@
 
-#include "simulation.h"
+#include "md_simulation.h"
 #include "tasks.h"
 
-#define AUfactor 9649.0
-#define kB 8.617333262e-5
-#define AlMass (26.9815 / AUfactor)
-
-#define GPA_TO_INTERNAL (10000.0 * BAR_TO_INTERNAL)
-#define BULK_MODULUS (76.0 * GPA_TO_INTERNAL)
-#define COMPRESSIBILITY (1.0 / BULK_MODULUS)
-
-#define TAU_T_FACTOR 500.0
-#define TAU_P_FACTOR 500.0
-
 static double calculate_kinetic_energy(double** velocities) {
-  return AlMass / 2 * dot_product(velocities[0], velocities[0], N_ATOMS * 3);
+  return AL_MASS / 2 * dot_product(velocities[0], velocities[0], N_ATOMS * 3);
 }
 
 static double calculate_temperature(double kinetic_energy) {
-  return 2.0 * kinetic_energy / (3.0 * N_ATOMS * kB);
+  return 2.0 * kinetic_energy / (3.0 * N_ATOMS * KB_EV_PER_K);
 }
 
 static double calculate_pressure(
@@ -70,7 +59,7 @@ static void velocity_verlet_one_step(
     double* virial,
     double cell_length,
     double timestep) {
-  double half_step = timestep / (2.0 * AlMass);
+  double half_step = timestep / (2.0 * AL_MASS);
 
   for (int i = 0; i < N_ATOMS; i++) {
     for (int d = 0; d < 3; d++) {
@@ -107,8 +96,8 @@ int run_simulation(
 
   // Keep relaxation constants proportional to the current timestep.
   // With 0.001 ps: tau_T = 0.5 ps and tau_P = 0.5 ps.
-  const double tau_T = TAU_T_FACTOR * timestep;
-  const double tau_P = TAU_P_FACTOR * timestep;
+  const double tau_T = THERMOSTAT_TAU_STEPS * timestep;
+  const double tau_P = BAROSTAT_TAU_STEPS * timestep;
 
   // Calculate initial forces
   calculate(&potential_energy, &virial, forces, positions, *cell_length, N_ATOMS);
@@ -166,8 +155,8 @@ int run_simulation(
 
     // No scaling during NVE simulation
     if (!thermostat && !barostat) {
-      // Save one XYZ frame every 10 timesteps.
-      if (trajectory_file != NULL && (step + 1) % 10 == 0) {
+      // Save one XYZ frame every TRAJECTORY_STRIDE timesteps.
+      if (trajectory_file != NULL && (step + 1) % TRAJECTORY_STRIDE == 0) {
         write_xyz(
             trajectory_file,
             "Al",
@@ -260,7 +249,7 @@ void initialize_system(
     double lattice_parameter) {
   init_fcc(positions, N_CELLS, lattice_parameter);
 
-  double max_displacement = 0.065 * lattice_parameter;
+  double max_displacement = RANDOM_DISPLACEMENT_FACTOR * lattice_parameter;
 
   for (int i = 0; i < N_ATOMS; i++) {
     for (int d = 0; d < 3; d++) {

@@ -1,17 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "simulation.h"
+#include "md_simulation.h"
 #include "tasks.h"
 
-// Must match the frequency used when saving XYZ frames in simulation.c.
-// A 0.001 ps MD timestep with an XYZ frame every 10 steps gives 0.01 ps.
-#define TRAJECTORY_DT_PS 0.01
+// Time between saved XYZ frames.
+#define TRAJECTORY_DT_PS (MD_TIMESTEP_PS * TRAJECTORY_STRIDE)
 
-// Use every tenth frame for lag times and time origins.
-// This reduces the cost of the direct algorithm for long trajectories.
-#define LAG_STRIDE 10
-#define ORIGIN_STRIDE 10
+// Use every few frames for lag times and time origins to reduce the cost of the direct algorithm.
+#define LAG_STRIDE TASK5_LAG_STRIDE
+#define ORIGIN_STRIDE TASK5_ORIGIN_STRIDE
 
 static double* read_xyz_positions(const char* filename, size_t* num_frames) {
   FILE* file = fopen(filename, "r");

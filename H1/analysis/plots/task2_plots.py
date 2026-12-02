@@ -5,95 +5,102 @@ import matplotlib.pyplot as plt
 
 from common import figures_dir, results_dir
 
-# Load the standard simulation results
-data = pd.read_csv(results_dir("task2") / "results.csv")
 
-time = data["Time_ps"]
-E_pot = data["E_pot"]
-E_kin = data["E_kin"]
-E_total = data["E_total"]
-temperature = data["Temperature"]
+def analyze(csv_path):
+    # Load the standard simulation results
+    data = pd.read_csv(csv_path)
 
-# Detect the timestep from the CSV (in ps)
-timestep = np.median(np.diff(time))
-print(f"Timestep: {timestep:.6f} ps")
+    time = data["time"]
+    E_pot = data["potential_energy"]
+    E_kin = data["kinetic_energy"]
+    E_total = data["total_energy"]
+    temperature = data["temperature"]
 
-# One figure folder per timestep
-output_dir = figures_dir("task2") / f"dt_{timestep:.6f}ps"
-output_dir.mkdir(parents=True, exist_ok=True)
+    # Detect the timestep from the CSV (in ps)
+    timestep = np.median(np.diff(time))
+    print(f"Timestep: {timestep:.6f} ps")
 
-# --------------------------------------------------
-# Figure 1: Energy evolution
-# --------------------------------------------------
+    # One figure folder per timestep
+    output_dir = figures_dir("task2") / f"dt_{timestep:.6f}ps"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-plt.figure(figsize=(10, 5))
+    # --------------------------------------------------
+    # Figure 1: Energy evolution
+    # --------------------------------------------------
 
-plt.plot(time, E_pot, label="Potential energy")
-plt.plot(time, E_kin, label="Kinetic energy")
-plt.plot(time, E_total, label="Total energy")
+    plt.figure(figsize=(10, 5))
 
-plt.xlabel("Time (ps)")
-plt.ylabel("Energy (eV)")
-plt.title(f"Energy evolution (timestep = {timestep:.6f} ps)")
-plt.legend()
-plt.grid(alpha=0.3)
-plt.tight_layout()
+    plt.plot(time, E_pot, label="Potential energy")
+    plt.plot(time, E_kin, label="Kinetic energy")
+    plt.plot(time, E_total, label="Total energy")
 
-plt.savefig(output_dir / "Task2_energies.pdf")
+    plt.xlabel("Time (ps)")
+    plt.ylabel("Energy (eV)")
+    plt.title(f"Energy evolution (timestep = {timestep:.6f} ps)")
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
 
-# --------------------------------------------------
-# Figure 2: Temperature evolution
-# --------------------------------------------------
+    plt.savefig(output_dir / "Task2_energies.pdf")
 
-# Exclude an optional initial t=0 row
-temperature_samples = temperature[time > 0]
-average_temperature = temperature_samples.mean()
+    # --------------------------------------------------
+    # Figure 2: Temperature evolution
+    # --------------------------------------------------
 
-print(f"Average temperature: {average_temperature:.2f} K")
+    # Exclude an optional initial t=0 row
+    temperature_samples = temperature[time > 0]
+    average_temperature = temperature_samples.mean()
 
-plt.figure(figsize=(10, 5))
+    print(f"Average temperature: {average_temperature:.2f} K")
 
-plt.plot(time, temperature, label="Instantaneous temperature")
-plt.axhline(
-    average_temperature,
-    color="red",
-    linestyle="--",
-    label=f"Average = {average_temperature:.1f} K"
-)
+    plt.figure(figsize=(10, 5))
 
-plt.xlabel("Time (ps)")
-plt.ylabel("Temperature (K)")
-plt.title(f"Temperature evolution (timestep = {timestep:.6f} ps)")
-plt.legend()
-plt.grid(alpha=0.3)
-plt.tight_layout()
+    plt.plot(time, temperature, label="Instantaneous temperature")
+    plt.axhline(
+        average_temperature,
+        color="red",
+        linestyle="--",
+        label=f"Average = {average_temperature:.1f} K"
+    )
 
-plt.savefig(output_dir / "Task2_temperature.pdf")
+    plt.xlabel("Time (ps)")
+    plt.ylabel("Temperature (K)")
+    plt.title(f"Temperature evolution (timestep = {timestep:.6f} ps)")
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
 
-# --------------------------------------------------
-# Figure 3: Energy conservation
-# --------------------------------------------------
+    plt.savefig(output_dir / "Task2_temperature.pdf")
 
-# Relative energy change compared with the first
-# recorded total energy
-E_initial = E_total.iloc[0]
+    # --------------------------------------------------
+    # Figure 3: Energy conservation
+    # --------------------------------------------------
 
-relative_energy_change = (
-    (E_total - E_initial) / abs(E_initial)
-) * 100
+    # Relative energy change compared with the first
+    # recorded total energy
+    E_initial = E_total.iloc[0]
 
-plt.figure(figsize=(10, 5))
+    relative_energy_change = (
+        (E_total - E_initial) / abs(E_initial)
+    ) * 100
 
-plt.plot(time, relative_energy_change)
+    plt.figure(figsize=(10, 5))
 
-plt.axhline(0, color="black", linestyle="--", alpha=0.5)
+    plt.plot(time, relative_energy_change)
 
-plt.xlabel("Time (ps)")
-plt.ylabel("Relative energy change (%)")
-plt.title(f"Conservation of total energy (timestep = {timestep:.6f} ps)")
-plt.grid(alpha=0.3)
-plt.tight_layout()
+    plt.axhline(0, color="black", linestyle="--", alpha=0.5)
 
-plt.savefig(output_dir / "Task2_energy_conservation.pdf")
+    plt.xlabel("Time (ps)")
+    plt.ylabel("Relative energy change (%)")
+    plt.title(f"Conservation of total energy (timestep = {timestep:.6f} ps)")
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
 
-print(f"All figures saved to: {output_dir.resolve()}")
+    plt.savefig(output_dir / "Task2_energy_conservation.pdf")
+
+    print(f"All figures saved to: {output_dir.resolve()}")
+
+
+if __name__ == "__main__":
+    for path in sorted(results_dir("task2").glob("dt_*ps.csv")):
+        analyze(path)
