@@ -22,7 +22,7 @@
 #define TAU_P (500.0 * timeStep)
 
 #define EQUILIBRATION_TIME 10.0 // ps
-#define CONSTANT_TIME 100.0   // ps
+#define CONSTANT_TIME 10.0   // ps
 
 #define EQUILIBRATION_STEPS ((unsigned int)(EQUILIBRATION_TIME / timeStep))
 
