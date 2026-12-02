@@ -27,5 +27,6 @@
 int task1(const double lattice_start, const double lattice_end, const double lattice_step_size);
 int task2(const double lattice_param);
 int task3(void);
+int task4(void);
 
 
