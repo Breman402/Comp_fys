@@ -546,7 +546,7 @@ This is because the atoms mainly vibrate around their equilibrium positions, ins
 \newline
 As shown in \autoref{fig:task5_solid_msd}, the MSD initially increases rapidly, followed by some oscillations before settling around a constant value. The oscillations at short time lags are consistent with the atoms vibrating around their equilibrium positions.\\
 \newline
-The plateau value was estimated by taking the average MSD over the interval from 24 to 40 ps, giving
+The plateau value was estimated by taking the average MSD over the interval from 10 to 30 ps, giving
 
 \begin{equation}
     \Delta_{\mathrm{MSD}}(t \rightarrow \infty)
@@ -584,15 +584,15 @@ where $D_s$ is the self-diffusion coefficient. This means that the MSD should in
 \ \ \\
 As shown in \autoref{fig:task5_liquid_msd}, the MSD increases almost linearly throughout the simulation. This differs considerably from the solid, where the MSD approaches a constant value.\\
 \newline
-To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 8 to 32 ps was used for the fit ($R^2 = 0.99997$).\\
+To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 10 to 30 ps was used for the fit ($R^2 = 0.99998$).\\
 \newline
-The resulting slope was $3.2296\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
+The resulting slope was $3.2319\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
 
 \begin{equation}
     D_s =
-    \frac{3.2296}{6}
-    \approx 0.5383\,\mathrm{\AA^2/ps}
-    \approx 5.38 \times 10^{-9}\,\mathrm{m^2/s}.
+    \frac{3.2319}{6}
+    \approx 0.5386\,\mathrm{\AA^2/ps}
+    \approx 5.39 \times 10^{-9}\,\mathrm{m^2/s}.
 \end{equation}
 \ \ \\
 The calculated MSD curve is also very smooth, with the linear fit following it closely over the selected interval. One possible explanation is that the calculation averages over all 256 atoms and multiple starting times, which reduces the fluctuations in the result. However, the smoothness alone does not guarantee that the calculation is correct.\\

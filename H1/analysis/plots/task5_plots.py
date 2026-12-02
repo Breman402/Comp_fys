@@ -24,10 +24,12 @@ import pandas as pd
 from common import figures_dir, results_dir
 
 
-# Set these to (start_ps, end_ps) to select exact intervals, or leave as None
-# to use fractions of the available time-lag range.
-SOLID_PLATEAU_RANGE_PS = None  # Default: last 40% of the solid time-lag range
-LIQUID_FIT_RANGE_PS = None     # Default: 20%-80% of the liquid time-lag range
+# (start_ps, end_ps) intervals, chosen from the MSD curves: the solid is flat
+# from about 4 ps, and the liquid is linear after the short-time regime.
+# Set to None to use fractions of the available time-lag range instead
+# (solid: last 40%, liquid: 20%-80%).
+SOLID_PLATEAU_RANGE_PS = (10.0, 30.0)
+LIQUID_FIT_RANGE_PS = (10.0, 30.0)
 
 SOLID_CSV = "solid.csv"
 LIQUID_CSV = "liquid.csv"
