@@ -1,6 +1,6 @@
 .vscode/
+.venv/
 build/
-*.pdf
 C-introduction/C3/test/program
 C-introduction/C3/test/run-test
 C-introduction/C3/test/obj/
@@ -10,9 +10,7 @@ C-introduction/C4/library/obj/
 C-introduction/C4/library/obj_test/
 C-introduction/C4/library/run-test
 *.csv
-H1/obj/
-H1/obj_nep/
-H1/obj_test/
-H1/lib/
 H1/H1
 H1/run-test
+H1/results/
+__pycache__/

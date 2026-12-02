@@ -1,30 +1,19 @@
 
-#include "simulation.h"
+#include "md_simulation.h"
 #include "tasks.h"
 
-// Target temperatures (K)
-#define T_MELT 1500.0
-#define T_EQ 973.15
+#define T_MELT MELT_TEMPERATURE_K
+#define T_EQ LIQUID_TEMPERATURE_K
+#define P_EQ (PRESSURE_BAR * BAR_TO_INTERNAL)
 
-// Target pressure (1 bar)
-#define P_EQ (1.0 * BAR_TO_INTERNAL)
+#define timeStep MD_TIMESTEP_PS
+#define MELTING_TIME TASK4_MELT_TIME_PS
+#define EQUILIBRATION_TIME EQUILIBRATION_TIME_PS
+#define PRODUCTION_TIME PRODUCTION_TIME_PS
 
-// Simulation timestep (ps)
-#define timeStep 0.001
-
-// Simulation durations (ps)
-#define MELTING_TIME 20.0
-#define EQUILIBRATION_TIME 20.0
-#define PRODUCTION_TIME 100.0
-
-#define MELTING_STEPS \
-  ((unsigned int)(MELTING_TIME / timeStep))
-
-#define EQUILIBRATION_STEPS \
-  ((unsigned int)(EQUILIBRATION_TIME / timeStep))
-
-#define PRODUCTION_STEPS \
-  ((unsigned int)(PRODUCTION_TIME / timeStep))
+#define MELTING_STEPS ((unsigned int)(MELTING_TIME / timeStep + 0.5))
+#define EQUILIBRATION_STEPS ((unsigned int)(EQUILIBRATION_TIME / timeStep + 0.5))
+#define PRODUCTION_STEPS ((unsigned int)(PRODUCTION_TIME / timeStep + 0.5))
 
 int task4(void) {
   int status = 1;
@@ -44,7 +33,7 @@ int task4(void) {
   }
 
   // Reproducible random displacements
-  srand(42);
+  srand(RANDOM_SEED);
 
   initialize_system(
       positions,
@@ -55,7 +44,7 @@ int task4(void) {
    * MELTING
    */
 
-  output_file = fopen("H1_task4_melt.csv", "w");
+  output_file = fopen(TASK4_DIR "/melt.csv", "w");
 
   if (output_file == NULL) {
     perror("Failed to open melting CSV");
@@ -88,7 +77,7 @@ int task4(void) {
    * EQUILIBRATION
    */
 
-  output_file = fopen("H1_task4_equ.csv", "w");
+  output_file = fopen(TASK4_DIR "/equ.csv", "w");
 
   if (output_file == NULL) {
     perror("Failed to open equilibration CSV");
@@ -125,8 +114,8 @@ int task4(void) {
    * PRODUCTION
    */
 
-  output_file = fopen("H1_task4_prod.csv", "w");
-  trajectory_file = fopen("H1_task4_prod.xyz", "w");
+  output_file = fopen(TASK4_DIR "/prod.csv", "w");
+  trajectory_file = fopen(TASK4_DIR "/prod.xyz", "w");
 
   if (output_file == NULL || trajectory_file == NULL) {
     fprintf(stderr, "Failed to open production files\n");

@@ -2,16 +2,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "simulation.h"
+#include "md_simulation.h"
 #include "tasks.h"
 
 
-// One XYZ frame is saved every 10 MD steps (0.001 ps each).
-#define TRAJECTORY_DT_PS 0.01
+// Time between saved XYZ frames.
+#define TRAJECTORY_DT_PS (MD_TIMESTEP_PS * TRAJECTORY_STRIDE)
 
 // Use the same settings for the direct and FFT algorithms.
-#define CHUNK_SIZE 2000
-#define MAX_LAG 500  // 5 ps with a sampling interval of 0.01 ps
+#define CHUNK_SIZE TASK6_CHUNK_SIZE
+#define MAX_LAG TASK6_MAX_LAG
 
 // Read the velocities of all atoms in one XYZ frame.
 // Returns 1 for a complete frame, 0 at EOF and -1 on error.
@@ -81,8 +81,8 @@ static void calculate_vacf_chunk(const double* velocities, double* vacf) {
 
 int task6(void) {
   int status = 1;
-  const char* input_name = "H1_task4_prod.xyz";
-  const char* output_name = "H1_task6_direct.csv";
+  const char* input_name = TASK4_DIR "/prod.xyz";
+  const char* output_name = TASK6_DIR "/direct.csv";
 
   FILE* input = NULL;
   FILE* output = NULL;

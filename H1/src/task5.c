@@ -1,17 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "simulation.h"
+#include "md_simulation.h"
 #include "tasks.h"
 
-// Must match the frequency used when saving XYZ frames in simulation.c.
-// A 0.001 ps MD timestep with an XYZ frame every 10 steps gives 0.01 ps.
-#define TRAJECTORY_DT_PS 0.01
+// Time between saved XYZ frames.
+#define TRAJECTORY_DT_PS (MD_TIMESTEP_PS * TRAJECTORY_STRIDE)
 
-// Use every tenth frame for lag times and time origins.
-// This reduces the cost of the direct algorithm for long trajectories.
-#define LAG_STRIDE 10
-#define ORIGIN_STRIDE 10
+// Use every few frames for lag times and time origins to reduce the cost of the direct algorithm.
+#define LAG_STRIDE TASK5_LAG_STRIDE
+#define ORIGIN_STRIDE TASK5_ORIGIN_STRIDE
 
 static double* read_xyz_positions(const char* filename, size_t* num_frames) {
   FILE* file = fopen(filename, "r");
@@ -138,10 +136,10 @@ static int calculate_msd(const char* trajectory_file, const char* output_file) {
 }
 
 int task5(void) {
-  if (calculate_msd("H1_task3_prod.xyz", "H1_task5_solid.csv") != 0)
+  if (calculate_msd(TASK3_DIR "/prod.xyz", TASK5_DIR "/solid.csv") != 0)
     return 1;
 
-  if (calculate_msd("H1_task4_prod.xyz", "H1_task5_liquid.csv") != 0)
+  if (calculate_msd(TASK4_DIR "/prod.xyz", TASK5_DIR "/liquid.csv") != 0)
     return 1;
 
   return 0;
