@@ -1,4 +1,18 @@
+#include <errno.h>
+#include <sys/stat.h>
+
 #include "tasks.h"
+
+static int make_results_dirs(void) {
+  const char* dirs[] = {RESULTS_DIR, TASK1_DIR, TASK2_DIR, TASK3_DIR, TASK4_DIR, TASK5_DIR, TASK6_DIR};
+  for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++) {
+    if (mkdir(dirs[i], 0755) != 0 && errno != EEXIST) {
+      perror(dirs[i]);
+      return 1;
+    }
+  }
+  return 0;
+}
 
 // Macros for running what tasks are found in tasks.h
 // E.g
@@ -6,6 +20,8 @@
 //   #define RUN_TASK_2 1
 //   ...
 int run(int argc, char* argv[]) {
+  if (make_results_dirs() != 0) return 1;
+
   if (RUN_TASK_1) {
     fprintf(stdout, "Starting task1\n");
     if (task1(LATTICE_START, LATTICE_END, LATTICE_STEP_SIZE) != 0) {

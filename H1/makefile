@@ -1,6 +1,10 @@
 UNAME_S := $(shell uname -s)
 LOCAL := $(HOME)/.local
-LIBDIR := lib
+BUILD := build
+OBJDIR := $(BUILD)/obj
+OBJ_NEP_DIR := $(BUILD)/obj_nep
+OBJ_TEST_DIR := $(BUILD)/obj_test
+LIBDIR := $(BUILD)/lib
 
 ifeq ($(UNAME_S),Darwin)
 CC := clang
@@ -30,29 +34,29 @@ endif
 LOCAL_LIB_FLAG := $(if $(wildcard $(LOCAL)/lib),-L$(LOCAL)/lib)
 
 LIB := $(LOCAL_LIB_FLAG) -L$(LIBDIR) -lm -lgsl -lgslcblas -lnep
-OBJ := obj/tools.o obj/lattice.o obj/potential.o obj/task1.o obj/task2.o obj/task3.o obj/simulation_task3,4,5.o obj/task4.o obj/task5.o obj/task6.o obj/run.o
-OBJ_LIB := obj_nep/nep.o obj_nep/interface.o
+OBJ := $(OBJDIR)/tools.o $(OBJDIR)/lattice.o $(OBJDIR)/potential.o $(OBJDIR)/task1.o $(OBJDIR)/task2.o $(OBJDIR)/task3.o $(OBJDIR)/simulation_task3,4,5.o $(OBJDIR)/task4.o $(OBJDIR)/task5.o $(OBJDIR)/task6.o $(OBJDIR)/run.o
+OBJ_LIB := $(OBJ_NEP_DIR)/nep.o $(OBJ_NEP_DIR)/interface.o
 CXXFLAGS := -DUSE_TABLE_FOR_RADIAL_FUNCTIONS -O3 -fPIC -Iinclude -Isrc/nepc
-MAIN := obj/main.o
+MAIN := $(OBJDIR)/main.o
 
 ifeq ($(MAKECMDGOALS),test)
-OBJ_TEST := $(patsubst obj/%.o,obj_test/%.o,$(OBJ))
+OBJ_TEST := $(patsubst $(OBJDIR)/%.o,$(OBJ_TEST_DIR)/%.o,$(OBJ))
 -include unit-test/test.mk
 else
 CFLAGS += $(CFLAGS_OPT)
 endif
 
-.PHONY: all lib clean test
+.PHONY: all lib clean distclean test plots
 
 all: H1
 
 H1: $(MAIN) $(OBJ) $(NEP_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) $(MAIN) $(OBJ) $(LIB) -o $@
 
-obj/%.o: src/%.c | obj
+$(OBJDIR)/%.o: src/%.c | obj
 	$(CC) -MMD -c $(CFLAGS) $< -o $@
 
-obj_nep/%.o: src/nepc/%.cpp | obj
+$(OBJ_NEP_DIR)/%.o: src/nepc/%.cpp | obj
 	$(CXX) -MMD -c $(CXXFLAGS) $< -o $@
 
 $(NEP_LIB): $(OBJ_LIB) | obj
@@ -61,10 +65,16 @@ $(NEP_LIB): $(OBJ_LIB) | obj
 lib: $(NEP_LIB)
 
 obj:
-	mkdir -p obj obj_nep obj_test $(LIBDIR)
+	mkdir -p $(OBJDIR) $(OBJ_NEP_DIR) $(OBJ_TEST_DIR) $(LIBDIR)
+
+plots:
+	@for script in analysis/plots/task*.py; do echo "Running $$script"; python3 $$script || exit 1; done
 
 clean:
-	rm -rf obj obj_test obj_nep $(LIBDIR)
+	rm -rf $(BUILD)
 	rm -f H1 run-test
+
+distclean: clean
+	rm -rf results
 
 -include $(OBJ:.o=.d)

@@ -45,7 +45,7 @@ int task3(void)
      * EQUILIBRATION
      */
 
-    equilibration_file = fopen("H1_task3_equ.csv", "w");
+    equilibration_file = fopen(TASK3_DIR "/equ.csv", "w");
 
     if (equilibration_file == NULL) {
         goto cleanup;
@@ -80,8 +80,8 @@ int task3(void)
      * CONSTANT
      */
 
-    production_file = fopen("H1_task3_prod.csv", "w");
-    trajectory_file = fopen("H1_task3_prod.xyz", "w");
+    production_file = fopen(TASK3_DIR "/prod.csv", "w");
+    trajectory_file = fopen(TASK3_DIR "/prod.xyz", "w");
 
     if (production_file == NULL || trajectory_file == NULL) {
         fprintf(stderr, "Failed to open production files\n");

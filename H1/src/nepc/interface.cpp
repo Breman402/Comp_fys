@@ -1,5 +1,6 @@
 /* compile with USE_TABLE_FOR_RADIAL_FUNCTIONS */
 #include "nep.h"
+#include "paths.h"
 #include <cstring>
 #include <iostream>
 
@@ -13,7 +14,7 @@ extern "C"
  * Not something I recommend though...
  */
 
-NEP3 nep("nep.txt");
+NEP3 nep(NEP_FILE);
 
 void nep_wrapper(int natoms, int * _type, double *_box, double *_position,
 		         double *_potential, double *_force, double *_virial)

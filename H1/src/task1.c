@@ -9,9 +9,9 @@ void write_task1_CSV(FILE* file, const double E_pot, const double lattice_param)
 }
 
 int task1(const double lattice_start, const double lattice_end, const double lattice_step_size) {
-  FILE* file = fopen("task1_results.csv", "w");
+  FILE* file = fopen(TASK1_DIR "/results.csv", "w");
   if (file == NULL) {
-    fprintf(stderr, "Error opening task1_results.csv for writing\n");
+    fprintf(stderr, "Error opening " TASK1_DIR "/task1_results.csv for writing\n");
     return 1;
   }
 

@@ -81,8 +81,8 @@ static void calculate_vacf_chunk(const double* velocities, double* vacf) {
 
 int task6(void) {
   int status = 1;
-  const char* input_name = "H1_task4_prod.xyz";
-  const char* output_name = "H1_task6_direct.csv";
+  const char* input_name = TASK4_DIR "/prod.xyz";
+  const char* output_name = TASK6_DIR "/direct.csv";
 
   FILE* input = NULL;
   FILE* output = NULL;

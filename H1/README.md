@@ -17,9 +17,28 @@ Three C functions are provided:
 The instruction on how to use the functions in lattice.c and potential.c is
 in the corresponding header files.
 
-Run `make` to compile your program.
+## Directory layout
 
-Additionally in this folder you will find `nep.txt` which defines the parameters
+```
+H1/
+├── makefile
+├── H1                  executable (created by `make`)
+├── data/nep.txt        NEP parameters (input)
+├── include/, src/      headers and C sources (src/nepc/ is the NEP code)
+├── unit-test/          unit tests
+├── build/              compiler output: obj/, obj_nep/, obj_test/, lib/ (ignored)
+├── results/task1..6/   raw simulation output, CSV/XYZ (ignored)
+└── analysis/
+    ├── plots/          Python plotting scripts (+ common.py with shared paths)
+    └── figures/task1..6/  generated PDF figures (committed)
+```
+
+Run `make` to compile, then `./H1` from this directory (which tasks run is
+set in `include/tasks.h`). Output paths are defined in `include/paths.h`.
+Run `make plots` to regenerate all figures from `results/`.
+`make clean` removes `build/` and the binary; `make distclean` also removes `results/`.
+
+Additionally `data/nep.txt` is provided, which defines the parameters
 for the NEP (don't touch this file) and `src/nepc/` where the code for the NEP
 is implemented (we don't recommend touching this either).
 

@@ -138,10 +138,10 @@ static int calculate_msd(const char* trajectory_file, const char* output_file) {
 }
 
 int task5(void) {
-  if (calculate_msd("H1_task3_prod.xyz", "H1_task5_solid.csv") != 0)
+  if (calculate_msd(TASK3_DIR "/prod.xyz", TASK5_DIR "/solid.csv") != 0)
     return 1;
 
-  if (calculate_msd("H1_task4_prod.xyz", "H1_task5_liquid.csv") != 0)
+  if (calculate_msd(TASK4_DIR "/prod.xyz", TASK5_DIR "/liquid.csv") != 0)
     return 1;
 
   return 0;

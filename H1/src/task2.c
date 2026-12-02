@@ -131,7 +131,7 @@ void solve_equations_of_motion(double** positions, double box_length, const int 
 
   double total_temperature = 0.0;
 
-  FILE* file = fopen("H1_task2_results.csv", "w");
+  FILE* file = fopen(TASK2_DIR "/results.csv", "w");
   if (file == NULL) {
     perror("Failed to open task2_results.csv");
     // Free the allocated matrices before returning

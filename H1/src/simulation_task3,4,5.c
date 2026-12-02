@@ -140,29 +140,29 @@ int run_simulation(
     double time = start_time + (step + 1) * timestep;
 
     // Save physical quantities
-    fprintf(
-        output_file,
-        "%.17g,%.17g,%.17g,%.17g,"
-        "%.17g,%.17g,%.17g,%.17g",
-        time,
-        potential_energy,
-        kinetic_energy,
-        total_energy,
-        temperature,
-        pressure / BAR_TO_INTERNAL,
-        *cell_length,
-        lattice_parameter);
+    if ((step + 1) % CSV_WRITE_INTERVAL == 0 || step == steps - 1) {
+      fprintf(
+          output_file,
+          "%.17g,%.17g,%.17g,%.17g,"
+          "%.17g,%.17g,%.17g,%.17g",
+          time,
+          potential_energy,
+          kinetic_energy,
+          total_energy,
+          temperature,
+          pressure / BAR_TO_INTERNAL,
+          *cell_length,
+          lattice_parameter);
 
-    // Save positions of the first three atoms to the CSV
-    for (int i = 0; i < 4; i++) {
-      for (int d = 0; d < 3; d++) {
-        fprintf(output_file, ",%.17g", positions[i][d]);
+      // Save positions of the first three atoms to the CSV
+      for (int i = 0; i < 4; i++) {
+        for (int d = 0; d < 3; d++) {
+          fprintf(output_file, ",%.17g", positions[i][d]);
+        }
       }
+
+      fprintf(output_file, "\n");
     }
-
-    fprintf(output_file, "\n");
-
-    fprintf(output_file, "\n");
 
     // No scaling during NVE simulation
     if (!thermostat && !barostat) {

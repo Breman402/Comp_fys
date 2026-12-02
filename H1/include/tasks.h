@@ -7,15 +7,19 @@
 #include <stdlib.h>
 
 #include "lattice.h"
+#include "paths.h"
 #include "potential.h"
 #include "tools.h"
 
-#define RUN_TASK_1 0
-#define RUN_TASK_2 0
+#define RUN_TASK_1 1
+#define RUN_TASK_2 1
 #define RUN_TASK_3 1
-#define RUN_TASK_4 0
-#define RUN_TASK_5 0
+#define RUN_TASK_4 1
+#define RUN_TASK_5 1
 #define RUN_TASK_6 1
+
+// Write a csv row every CSV_WRITE_INTERVAL steps (last step is always written).
+#define CSV_WRITE_INTERVAL 1
 
 #define N_CELLS 4                                  // Number of unit cells in each direction
 #define N_ATOMS (N_CELLS * N_CELLS * N_CELLS * 4)  // Number of atoms in the lattice

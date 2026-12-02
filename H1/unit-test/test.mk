@@ -1,5 +1,5 @@
 OBJ_TEST += \
-       obj_test/test_main.o
+       $(OBJ_TEST_DIR)/test_main.o
 
 
 CFLAGS += \
@@ -11,16 +11,13 @@ LIB += \
      -lcheck
 
 
-test: obj_test run-test
+test: obj run-test
 
 run-test: $(OBJ_TEST)
 	$(CC) $(CFLAGS) $^ -o $@ $(LIB)
 
-obj_test/%.o: unit-test/src/%.c
+$(OBJ_TEST_DIR)/%.o: unit-test/src/%.c
 	$(CC) -MMD -c $(CFLAGS) $< -o $@
 
-obj_test/%.o: src/%.c
+$(OBJ_TEST_DIR)/%.o: src/%.c
 	$(CC) -MMD -c $(CFLAGS) $< -o $@
-
-obj_test:
-	mkdir -p obj_test

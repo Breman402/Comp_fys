@@ -55,7 +55,7 @@ int task4(void) {
    * MELTING
    */
 
-  output_file = fopen("H1_task4_melt.csv", "w");
+  output_file = fopen(TASK4_DIR "/melt.csv", "w");
 
   if (output_file == NULL) {
     perror("Failed to open melting CSV");
@@ -88,7 +88,7 @@ int task4(void) {
    * EQUILIBRATION
    */
 
-  output_file = fopen("H1_task4_equ.csv", "w");
+  output_file = fopen(TASK4_DIR "/equ.csv", "w");
 
   if (output_file == NULL) {
     perror("Failed to open equilibration CSV");
@@ -125,8 +125,8 @@ int task4(void) {
    * PRODUCTION
    */
 
-  output_file = fopen("H1_task4_prod.csv", "w");
-  trajectory_file = fopen("H1_task4_prod.xyz", "w");
+  output_file = fopen(TASK4_DIR "/prod.csv", "w");
+  trajectory_file = fopen(TASK4_DIR "/prod.xyz", "w");
 
   if (output_file == NULL || trajectory_file == NULL) {
     fprintf(stderr, "Failed to open production files\n");
