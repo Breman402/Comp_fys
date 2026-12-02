@@ -182,7 +182,8 @@ def main():
     if production_path.is_file():
         temperature = pd.read_csv(production_path, usecols=["temperature"])["temperature"].mean()
         if np.isfinite(temperature) and temperature > 0:
-            theoretical = 3 * KB * temperature / AL_MASS
+            # T is defined with 3N-3 degrees of freedom, so Phi(0) = (3N-3) kT / (N m)
+            theoretical = (3 * N_ATOMS - 3) / N_ATOMS * KB * temperature / AL_MASS
             print(f"Average NVE temperature: {temperature:.6f} K")
             print(f"Theoretical VACF(0): {theoretical:.10g} A^2/ps^2")
             for label, value in [("Direct", direct[0]), ("FFT", fft[0])]:

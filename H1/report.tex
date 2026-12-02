@@ -74,10 +74,10 @@ The instantaneous temperature was calculated using the equipartition theorem:
 
 \begin{equation}
     \label{instant_temp}
-    T = \frac{2E_{\mathrm{kin}}}{3N_{\mathrm{atoms}}k_B}
+    T = \frac{2E_{\mathrm{kin}}}{(3N_{\mathrm{atoms}}-3)k_B}
 \end{equation}
 \ \ \\
-where $k_B$ is the Boltzmann constant.\\
+where $k_B$ is the Boltzmann constant and the three subtracted degrees of freedom correspond to the conserved total momentum. The same definition is used in all tasks.\\
 \newline
 To investigate the effect of timestep size on energy conservation, simulations were performed using timesteps of 0.001, 0.01, 0.05, and 0.1 ps. Each simulation covered a total time of 5 ps. The relative energy change is measured with respect to the total energy after the first step.
 
@@ -112,7 +112,7 @@ To investigate the effect of timestep size on energy conservation, simulations w
     \label{fig:combined0.001}
 \end{figure}
 \ \ \\
-A timestep of 0.001 ps resulted in an average temperature of 679.8 K, which falls within the expected range of 600--850 K.\\
+A timestep of 0.001 ps resulted in an average temperature of 682.5 K, which falls within the expected range of 600--850 K.\\
 \newline
 As shown in \autoref{fig:0.001a}, the potential energy initially decreases while the kinetic energy increases, as the randomly displaced atoms begin to move. After this initial start, both energies fluctuate around approximately constant values.\\
 \newline
@@ -151,7 +151,7 @@ These results indicate that a timestep of 0.001 ps is sufficiently small to accu
     \label{fig:combined0.01}
 \end{figure}
 \ \ \\
-A timestep of 0.01 ps resulted in an average temperature of 638.8 K, which is still within the expected range of 600--850 K.\\
+A timestep of 0.01 ps resulted in an average temperature of 641.3 K, which is still within the expected range of 600--850 K.\\
 \newline
 The energy evolution in \autoref{fig:0.01a} looks similar to that for 0.001 ps, but the relative energy change in \autoref{fig:0.01b} reaches approximately $0.17\%$, which is about 40 times larger than for the smaller timestep. The energy is therefore conserved less accurately, although the simulation remains stable.\\
 \newline
@@ -336,9 +336,9 @@ The simulation was divided into two stages, first an equilibration run of \qty{2
 \ \ \\
 The equilibration simulation run yielded a lattice parameter of approximately \qty{4.112}{\angstrom} (average over the last \qty{2}{\pico\second}). The increase in the lattice parameter from its initial value of \qty{4.03}{\angstrom} is expected considering the thermal expansion of aluminium. The obtained lattice parameter deviates by approximately \qty{0.2}{\percent} from the reference value \qty{4.10322}{\angstrom} at \qty{500}{\degreeCelsius} \cite{nakashima2020}.\\
 \newline
-During the NVE simulation, a time-averaged temperature of \qty{771.95}{\kelvin} was achieved, with a standard deviation of \qty{27.80}{\kelvin}. The average temperature is consistent with the desired equilibrium temperature of \qty{773.15}{\kelvin}, deviating only by approximately \qty{0.16}{\percent}.\\
+During the NVE simulation, a time-averaged temperature of \qty{772.76}{\kelvin} was achieved, with a standard deviation of \qty{29.08}{\kelvin}. The average temperature is consistent with the desired equilibrium temperature of \qty{773.15}{\kelvin}, deviating only by approximately \qty{0.05}{\percent}.\\
 \newline
-A time-averaged pressure of \qty{-38.4}{\bar} was achieved, with a standard deviation of \qty{1604}{\bar}. The instantaneous pressure shows large fluctuations between negative and positive pressure, a behaviour expected when simulating a small system as mentioned in the problem description. The time-averaged pressure is close to the desired equilibrium pressure of \qty{1}{\bar} relative to the fluctuations.\\
+A time-averaged pressure of \qty{-397}{\bar} was achieved, with a standard deviation of \qty{1618}{\bar}. The instantaneous pressure shows large fluctuations between negative and positive pressure, a behaviour expected when simulating a small system as mentioned in the problem description. The time-averaged pressure is close to the desired equilibrium pressure of \qty{1}{\bar} relative to the fluctuations.\\
 \newline
 To verify that the system remained in a solid state, the positions of the first four particles were plotted as functions of time during the \qty{80}{\pico\second} NVE simulation.\\
 \newline
@@ -401,12 +401,12 @@ A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
     \label{fig:task4_equilibration}
 \end{figure}
 \ \ \\
-As shown in \autoref{fig:task4_temperature}, the temperature initially increases towards \qty{1500}{\kelvin}, before being reduced to the target temperature of \qty{973.15}{\kelvin} after \qty{20}{\pico\second}. During the subsequent equilibration, the temperature stabilizes around the target value. When the thermostat is disabled after \qty{40}{\pico\second}, the temperature continues to fluctuate around approximately the same value (time average \qty{975.8}{\kelvin}), indicating that the system has reached a relatively stable thermal state.\\
+As shown in \autoref{fig:task4_temperature}, the temperature initially increases towards \qty{1500}{\kelvin}, before being reduced to the target temperature of \qty{973.15}{\kelvin} after \qty{20}{\pico\second}. During the subsequent equilibration, the temperature stabilizes around the target value. When the thermostat is disabled after \qty{40}{\pico\second}, the temperature continues to fluctuate around approximately the same value (time average \qty{983.8}{\kelvin}), indicating that the system has reached a relatively stable thermal state.\\
 \newline
-The pressure evolution in \autoref{fig:task4_pressure} shows large initial fluctuations, followed by a decrease towards the target pressure. During the NVE simulation, the pressure fluctuates considerably (standard deviation approximately \qty{3100}{\bar}) around a time-averaged value of \qty{-464}{\bar}, which is small relative to the fluctuations. As in Task 3, these fluctuations are expected due to the relatively small number of atoms in the simulated system.
+The pressure evolution in \autoref{fig:task4_pressure} shows large initial fluctuations, followed by a decrease towards the target pressure. During the NVE simulation, the pressure fluctuates considerably (standard deviation approximately \qty{3100}{\bar}) around a time-averaged value of \qty{-459}{\bar}, which is small relative to the fluctuations. As in Task 3, these fluctuations are expected due to the relatively small number of atoms in the simulated system.
 
 \subsection*{Equilibrium lattice parameter}
-The evolution of the simulation cell size is shown in \autoref{fig:task4_lattice}. During the initial heating stage, the effective lattice parameter increases from approximately \qty{4.03}{\angstrom} to \qty{4.33}{\angstrom}. When the system is cooled to the target temperature, the effective lattice parameter decreases before stabilizing at approximately \qty{4.24}{\angstrom}.\\
+The evolution of the simulation cell size is shown in \autoref{fig:task4_lattice}. During the initial heating stage, the effective lattice parameter increases from approximately \qty{4.03}{\angstrom} to \qty{4.32}{\angstrom}. When the system is cooled to the target temperature, the effective lattice parameter decreases before stabilizing at approximately \qty{4.24}{\angstrom}.\\
 \newline
 Since the liquid does not have a regular crystal lattice, the effective lattice parameter is defined as the simulation cell length divided by the number of initial FCC unit cells along each direction:
 
@@ -454,7 +454,7 @@ where $t_0$ is the start of the NVE simulation.
     \label{fig:task4_displacements}
 \end{figure}
 \ \ \\
-As shown in \autoref{fig:task4_displacements}, the atoms move substantially away from their initial positions, with displacements reaching approximately 11--32 \AA{} during the simulation.\\
+As shown in \autoref{fig:task4_displacements}, the atoms move substantially away from their initial positions, with displacements reaching approximately 17--23 \AA{} during the simulation.\\
 \newline
 These displacements are considerably larger than the initial interatomic distances, indicating that the atoms are not simply vibrating around fixed lattice positions.\\
 \newline
@@ -550,7 +550,7 @@ The plateau value was estimated by taking the average MSD over the interval from
 
 \begin{equation}
     \Delta_{\mathrm{MSD}}(t \rightarrow \infty)
-    \approx 0.1864\,\mathrm{\AA^2}.
+    \approx 0.1870\,\mathrm{\AA^2}.
 \end{equation}
 \ \ \\
 The MSD remains close to this value throughout the selected interval, with only small fluctuations. This agrees with the behaviour expected for a solid according to the lecture notes, where the atoms remain localized rather than diffusing through the material.
@@ -584,20 +584,20 @@ where $D_s$ is the self-diffusion coefficient. This means that the MSD should in
 \ \ \\
 As shown in \autoref{fig:task5_liquid_msd}, the MSD increases almost linearly throughout the simulation. This differs considerably from the solid, where the MSD approaches a constant value.\\
 \newline
-To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 10 to 30 ps was used for the fit ($R^2 = 0.99998$).\\
+To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 10 to 30 ps was used for the fit ($R^2 = 0.99989$).\\
 \newline
-The resulting slope was $3.2319\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
+The resulting slope was $3.3847\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
 
 \begin{equation}
     D_s =
-    \frac{3.2319}{6}
-    \approx 0.5386\,\mathrm{\AA^2/ps}
-    \approx 5.39 \times 10^{-9}\,\mathrm{m^2/s}.
+    \frac{3.3847}{6}
+    \approx 0.5641\,\mathrm{\AA^2/ps}
+    \approx 5.64 \times 10^{-9}\,\mathrm{m^2/s}.
 \end{equation}
 \ \ \\
 The calculated MSD curve is also very smooth, with the linear fit following it closely over the selected interval. One possible explanation is that the calculation averages over all 256 atoms and multiple starting times, which reduces the fluctuations in the result. However, the smoothness alone does not guarantee that the calculation is correct.\\
 \newline
-The results agree with the different behaviours described in the lecture notes. The MSD of solid aluminium approaches a constant value of approximately $0.1864\,\mathrm{\AA^2}$, while the liquid MSD continues increasing with time. The linear increase in the liquid state is consistent with atomic diffusion, from which the self-diffusion coefficient was determined.
+The results agree with the different behaviours described in the lecture notes. The MSD of solid aluminium approaches a constant value of approximately $0.1870\,\mathrm{\AA^2}$, while the liquid MSD continues increasing with time. The linear increase in the liquid state is consistent with atomic diffusion, from which the self-diffusion coefficient was determined.
 
 
 
@@ -653,7 +653,7 @@ where $B$ is the number of chunks and $\Phi_b$ is the velocity autocorrelation f
 According to Section 8.1.1 (p. 35) of Wahnström's \textit{Molecular Dynamics} lecture notes, the initial value of the velocity autocorrelation function for a system in equilibrium is given by the equipartition theorem as
 
 \begin{equation}
-    \Phi(0) = \frac{3k_BT}{m_{\mathrm{Al}}},
+    \Phi(0) = \frac{(3N-3)k_BT}{N\,m_{\mathrm{Al}}} \approx \frac{3k_BT}{m_{\mathrm{Al}}},
     \label{eq:task6_initial}
 \end{equation}
 \ \ \\
@@ -723,12 +723,12 @@ The velocity autocorrelation functions calculated using the direct time-correlat
     \label{fig:task6_vacf_comparison}
 \end{figure}
 \ \ \\
-Using \autoref{eq:task6_initial} and the average NVE temperature of $975.85$ K, the theoretical initial value of the velocity autocorrelation function was calculated as
+Using \autoref{eq:task6_initial} and the average NVE temperature of $983.81$ K, the theoretical initial value of the velocity autocorrelation function was calculated as
 
 \begin{equation}
     \Phi_{\mathrm{theoretical}}(0) =
-    \frac{3k_BT}{m_{\mathrm{Al}}}
-    \approx 90.2178\,\mathrm{\AA^2/ps^2}.
+    \frac{(3N-3)k_BT}{N\,m_{\mathrm{Al}}}
+    \approx 90.5983\,\mathrm{\AA^2/ps^2}.
 \end{equation}
 \ \ \\
 The initial values obtained using the two numerical methods, together with the theoretical value, are presented in \autoref{tab:task6_initial_values}.
@@ -741,14 +741,14 @@ The initial values obtained using the two numerical methods, together with the t
         \hline
         Method & $\Phi(0)$ [$\mathrm{\AA^2/ps^2}$] \\
         \hline
-        Theoretical value & 90.2178 \\
-        Direct algorithm & 90.2175 \\
-        Fast Correlation Algorithm & 90.2175 \\
+        Theoretical value & 90.5983 \\
+        Direct algorithm & 90.5981 \\
+        Fast Correlation Algorithm & 90.5981 \\
         \hline
     \end{tabular}
 \end{table}
 \ \ \\
-Both numerical methods gave the same initial value, which deviates by only approximately $0.0003\%$ from the theoretical value. The theoretical value was calculated using the actual average temperature during the NVE simulation, since the temperature in the NVE ensemble fluctuates around, and is not controlled to, the target temperature.\\
+Both numerical methods gave the same initial value, which deviates by only approximately $0.0002\%$ from the theoretical value. The theoretical value was calculated using the actual average temperature during the NVE simulation, since the temperature in the NVE ensemble fluctuates around, and is not controlled to, the target temperature.\\
 \newline
 As shown in \autoref{fig:task6_vacf_comparison}, the velocity autocorrelation function initially decreases rapidly before settling around zero. To better examine the behaviour at shorter time lags, the first $0.5$ ps of the curve is shown in \autoref{fig:task6_vacf_zoom}.
 
@@ -760,7 +760,7 @@ As shown in \autoref{fig:task6_vacf_comparison}, the velocity autocorrelation fu
     \label{fig:task6_vacf_zoom}
 \end{figure}
 \ \ \\
-The velocity autocorrelation function becomes negative after approximately $0.06$ ps and reaches a minimum of approximately $-14.7\,\mathrm{\AA^2/ps^2}$ at a time lag of $0.07$ ps. The negative correlation indicates that the atoms tend to move in the opposite direction to that of their earlier velocities. This can be explained by interactions with neighbouring atoms causing their direction of movement to change.\\
+The velocity autocorrelation function becomes negative after approximately $0.06$ ps and reaches a minimum of approximately $-14.9\,\mathrm{\AA^2/ps^2}$ at a time lag of $0.07$ ps. The negative correlation indicates that the atoms tend to move in the opposite direction to that of their earlier velocities. This can be explained by interactions with neighbouring atoms causing their direction of movement to change.\\
 \newline
 After approximately $0.21$ ps, the velocity autocorrelation function remains close to zero, with only small fluctuations. This agrees with the expected long-time behaviour given by \autoref{eq:task6_longtime}.
 
@@ -783,7 +783,7 @@ From \autoref{fig:task6_vacf_difference}, the largest absolute difference betwee
     \Phi_{\mathrm{FFT}}(t) -
     \Phi_{\mathrm{direct}}(t)
     \right|
-    \approx 4.4 \times 10^{-11}\,\mathrm{\AA^2/ps^2}.
+    \approx 4.7 \times 10^{-11}\,\mathrm{\AA^2/ps^2}.
 \end{equation}
 \ \ \\
 This difference is negligible in comparison to the magnitude of the calculated velocity autocorrelation function and can most likely be explained by floating-point rounding errors and the precision used when saving the results.\\

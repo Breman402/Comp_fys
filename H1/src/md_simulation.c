@@ -7,7 +7,7 @@ static double calculate_kinetic_energy(double** velocities) {
 }
 
 static double calculate_temperature(double kinetic_energy) {
-  return 2.0 * kinetic_energy / (3.0 * N_ATOMS * KB_EV_PER_K);
+  return 2.0 * kinetic_energy / ((3.0 * N_ATOMS - 3.0) * KB_EV_PER_K);
 }
 
 static double calculate_pressure(
