@@ -21,8 +21,8 @@
 #define TAU_T (500.0 * timeStep)
 #define TAU_P (500.0 * timeStep)
 
-#define EQUILIBRATION_TIME 15.0 // ps
-#define CONSTANT_TIME 20.0   // ps
+#define EQUILIBRATION_TIME 10.0 // ps
+#define CONSTANT_TIME 100.0   // ps
 
 #define EQUILIBRATION_STEPS ((unsigned int)(EQUILIBRATION_TIME / timeStep))
 
@@ -175,8 +175,8 @@ static int run_simulation(
             lattice_parameter
         );
 
-        // Save positions of the first three atoms
-        for (int i = 0; i < 3; i++) {
+        // Save positions of the first four atoms
+        for (int i = 0; i < 4; i++) {
             for (int d = 0; d < 3; d++) {
                 fprintf(output_file, ",%.17g", positions[i][d]);
             }
@@ -259,7 +259,7 @@ static void write_csv_header(FILE *output_file)
         "lattice_parameter"
     );
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         fprintf(
             output_file,
             ",x_%d,y_%d,z_%d",

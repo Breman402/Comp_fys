@@ -33,6 +33,24 @@ def analyze(filename, output_dir, equilibration):
     fig.savefig(output_dir / f"{name}.pdf")
     plt.close(fig)
 
+    if not equilibration:
+        fig, ax = plt.subplots(4, 1, sharex=True, figsize=(10, 10))
+
+        for i in range(4):
+            ax[i].plot(df["time"], df[f"x_{i}"], label="x")
+            ax[i].plot(df["time"], df[f"y_{i}"], label="y")
+            ax[i].plot(df["time"], df[f"z_{i}"], label="z")
+
+            ax[i].set_ylabel("Position [Å]")
+            ax[i].set_title(f"Particle {i}")
+            ax[i].legend(loc="upper right")
+
+        ax[-1].set_xlabel("Time [ps]")
+
+        fig.tight_layout()
+        fig.savefig(output_dir / "particle_positions.pdf")
+        plt.close(fig)
+
     # Calculate statistics
     results = []
 
