@@ -4,7 +4,6 @@
 #include "simulation.h"
 #include "tasks.h"
 
-
 // Must match the frequency used when saving XYZ frames in simulation.c.
 // A 0.001 ps MD timestep with an XYZ frame every 10 steps gives 0.01 ps.
 #define TRAJECTORY_DT_PS 0.01

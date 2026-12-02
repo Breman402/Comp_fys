@@ -112,7 +112,7 @@ int run_simulation(
 
   for (unsigned int step = 0; step < steps; step++) {
     if (step % 1000 == 0 || step == steps - 1) {
-        printf("Simulation running step %u/%u\n", step + 1, steps);
+      printf("Simulation running step %u/%u\n", step + 1, steps);
     }
 
     velocity_verlet_one_step(
@@ -152,9 +152,9 @@ int run_simulation(
 
     // Save positions of the first three atoms to the CSV
     for (int i = 0; i < 3; i++) {
-        for (int d = 0; d < 3; d++) {
-            fprintf(output_file, ",%.17g", positions[i][d]);
-        }
+      for (int d = 0; d < 3; d++) {
+        fprintf(output_file, ",%.17g", positions[i][d]);
+      }
     }
 
     fprintf(output_file, "\n");
@@ -163,20 +163,18 @@ int run_simulation(
 
     // No scaling during NVE simulation
     if (!thermostat && !barostat) {
+      // Save one XYZ frame every 10 timesteps.
+      if (trajectory_file != NULL && (step + 1) % 10 == 0) {
+        write_xyz(
+            trajectory_file,
+            "Al",
+            positions,
+            velocities,
+            *cell_length,
+            N_ATOMS);
+      }
 
-        // Save one XYZ frame every 10 timesteps.
-        if (trajectory_file != NULL && (step + 1) % 10 == 0) {
-            write_xyz(
-                trajectory_file,
-                "Al",
-                positions,
-                velocities,
-                *cell_length,
-                N_ATOMS
-            );
-        }
-
-        continue;
+      continue;
     }
 
     double alpha_T = 1.0;

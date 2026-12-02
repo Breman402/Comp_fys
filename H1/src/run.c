@@ -2,8 +2,6 @@
 
 // Macros for running what tasks are found in tasks.h
 int run(int argc, char* argv[]) {
-  
-  
   if (RUN_TASK_1 && task1(LATTICE_START, LATTICE_END, LATTICE_STEP_SIZE) != 0) {
     fprintf(stderr, "Error occurred while running task1\n");
     return 1;
