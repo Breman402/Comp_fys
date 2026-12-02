@@ -136,6 +136,7 @@ add_executable(H1
     H1/src/simulation_task3,4,5.c
     H1/src/task4.c
     H1/src/task5.c
+    H1/src/task6.c
     H1/src/tools.c
     H1/src/run.c
     H1/src/lattice.c

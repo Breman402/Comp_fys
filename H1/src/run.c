@@ -35,5 +35,11 @@ int run(int argc, char* argv[]) {
     return 1;
   }
 
+  fprintf(stdout, "Starting task6\n");
+  if (RUN_TASK_6 && task6() != 0) {
+    fprintf(stderr, "Error occurred while running task6\n");
+    return 1;
+  }
+
   return 0;
 }

@@ -12,9 +12,10 @@
 
 #define RUN_TASK_1 0
 #define RUN_TASK_2 0
-#define RUN_TASK_3 1
-#define RUN_TASK_4 1
-#define RUN_TASK_5 1
+#define RUN_TASK_3 0
+#define RUN_TASK_4 0
+#define RUN_TASK_5 0
+#define RUN_TASK_6 1
 
 #define N_CELLS 4                            // Number of unit cells in each direction
 #define N_ATOMS (N_CELLS * N_CELLS * N_CELLS * 4)  // Number of atoms in the lattice
@@ -35,5 +36,6 @@ int task2(const double lattice_param);
 int task3(void);
 int task4(void);
 int task5(void);
+int task6(void);
 
 
