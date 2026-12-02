@@ -61,7 +61,7 @@ def decorate_stages(ax):
 
 def save_plot(filename):
     plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / filename)
+    plt.savefig(OUTPUT_DIR / filename, bbox_inches="tight")
     plt.close()
 
 
