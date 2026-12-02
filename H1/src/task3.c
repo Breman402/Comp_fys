@@ -7,8 +7,8 @@
 
 #define timeStep 0.001 // ps
 
-#define EQUILIBRATION_TIME 20.0 // ps
-#define PRODUCTION_TIME 50.0    // ps
+#define EQUILIBRATION_TIME 10.0 // ps
+#define PRODUCTION_TIME 10.0    // ps
 
 #define EQUILIBRATION_STEPS ((unsigned int)(EQUILIBRATION_TIME / timeStep))
 #define PRODUCTION_STEPS ((unsigned int)(PRODUCTION_TIME / timeStep))
