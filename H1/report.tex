@@ -1,6 +1,7 @@
 \input{packages}
+\graphicspath{{analysis/figures/}}
 
-\title{HXY: Classical scattering by a central potential}
+\title{H1: Molecular dynamics simulation of aluminium}
 \author{Emil Chalmers \& Emilia Chalmers}
 \date{\today}
 
@@ -10,24 +11,21 @@
 
 \section*{Introduction}
 
-Already in antiquity people studied the effect of particles impinging on other
-particles. Since then the art has developed \ldots\
-(\emph{If you like to do so, you may take the opportunity to put the  methods
-in a wider perspective here.}) Here is a random reference.\cite{lamport94}
-
-
+Molecular dynamics (MD) simulations of solid and liquid aluminium were performed using a neural-network-based (NEP) interatomic potential. A system of $4\times4\times4$ fcc unit cells (256 atoms) with periodic boundary conditions was simulated using the velocity Verlet algorithm, together with temperature and pressure scaling for equilibration. The simulations are used to study the equilibrium lattice parameter, the stability of the integration, the structure and mean squared displacement of the solid and the liquid, and the velocity autocorrelation function.\\
+\newline
+All simulation parameters are collected in one header file (\texttt{include/config.h}). Unless stated otherwise, every equilibration run lasts \qty{20}{\pico\second}, every NVE production run lasts \qty{80}{\pico\second}, and the time step is \qty{0.001}{\pico\second}.
 
 \section*{Task 1}
 Using the provided \texttt{init\_fcc()} and \texttt{get\_energy\_AL()} functions, an FCC lattice consisting of $4\times4\times4$ unit cells (256 atoms) was generated. The potential energy was calculated for different lattice constants and written to a CSV file. The lattice constants were varied between 3.9 and 4.08 Å with a step size of 0.001 Å. The resulting energies were normalized per unit cell and fitted to a quadratic polynomial using Python. The resulting polynomial is presented in \autoref{eq:task1_fit}, while \autoref{fig:task1} shows the potential energy plotted against the unit cell volume, together with the quadratic fit.
 
 \begin{equation}
     \label{eq:task1_fit}
-    E(V) = 0.00448867V^2 - 0.58749730V + 8.73101874
+    E(V) = 0.00448045V^2 - 0.58646750V + 8.69883812
 \end{equation}
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.7\linewidth]{Figures/Task1_figure.pdf}
+    \includegraphics[width=0.7\linewidth]{task1/quadratic_fit.pdf}
     \caption{Potential energy per FCC unit cell as a function of unit cell volume, together with the quadratic fit.}
     \label{fig:task1}
 \end{figure}
@@ -37,8 +35,8 @@ At 0 K, the atoms have no thermal motion, meaning that the equilibrium configura
 \begin{equation}
     \begin{aligned}
         E'(V_0) &= 0, \\
-        2 \cdot 0.00448867V_0 - 0.58749730 &= 0, \\
-        V_0 &= 65.442\ Å^3.
+        2 \cdot 0.00448045V_0 - 0.58646750 &= 0, \\
+        V_0 &= 65.447\ Å^3.
     \end{aligned}
 \end{equation}
 \ \ \\
@@ -65,7 +63,7 @@ An FCC lattice consisting of $4\times4\times4$ unit cells (256 atoms) was initia
 \newline
 The initial velocities were set to zero, and the equations of motion were solved using the velocity Verlet algorithm. The forces were calculated using the provided \texttt{get\_forces\_AL()} function, which also handles periodic boundary conditions.\\
 \newline
-The potential, kinetic, and total energies were calculated after each timestep, with the total energy defined as
+The simulation used the same MD routine as the later tasks, with the thermostat and barostat disabled and no equilibration. The potential, kinetic, and total energies were calculated after each timestep, with the total energy defined as
 
 \begin{equation}
     \label{eq:E_tot}
@@ -76,12 +74,12 @@ The instantaneous temperature was calculated using the equipartition theorem:
 
 \begin{equation}
     \label{instant_temp}
-    T = \frac{2E_{\mathrm{kin}}}{(3N_{\mathrm{atoms}}-3)k_B}
+    T = \frac{2E_{\mathrm{kin}}}{3N_{\mathrm{atoms}}k_B}
 \end{equation}
 \ \ \\
-where $k_B$ is the Boltzmann constant and the three subtracted degrees of freedom correspond to the conserved center-of-mass momentum.\\
+where $k_B$ is the Boltzmann constant.\\
 \newline
-To investigate the effect of timestep size on energy conservation, simulations were performed using timesteps of 0.001, 0.02, and 0.05 ps. Each simulation covered a total time of 5 ps.
+To investigate the effect of timestep size on energy conservation, simulations were performed using timesteps of 0.001, 0.01, 0.05, and 0.1 ps. Each simulation covered a total time of 5 ps. The relative energy change is measured with respect to the total energy after the first step.
 
 \subsection*{0.001 ps}
 
@@ -89,14 +87,14 @@ To investigate the effect of timestep size on energy conservation, simulations w
     \centering
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.001000ps/Task2_energies.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.001000ps/Task2_energies.pdf}
         \caption{Energy evolution}
         \label{fig:0.001a}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.001000ps/Task2_energy_conservation.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.001000ps/Task2_energy_conservation.pdf}
         \caption{Relative change in total energy}
         \label{fig:0.001b}
     \end{subfigure}
@@ -105,7 +103,7 @@ To investigate the effect of timestep size on energy conservation, simulations w
 
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.001000ps/Task2_temperature.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.001000ps/Task2_temperature.pdf}
         \caption{Temperature evolution}
         \label{fig:0.001c}
     \end{subfigure}
@@ -114,52 +112,87 @@ To investigate the effect of timestep size on energy conservation, simulations w
     \label{fig:combined0.001}
 \end{figure}
 \ \ \\
-A timestep of 0.001 ps resulted in an average temperature of 726.3 K, which falls within the expected range of 600--850 K.\\
+A timestep of 0.001 ps resulted in an average temperature of 679.8 K, which falls within the expected range of 600--850 K.\\
 \newline
 As shown in \autoref{fig:0.001a}, the potential energy initially decreases while the kinetic energy increases, as the randomly displaced atoms begin to move. After this initial start, both energies fluctuate around approximately constant values.\\
 \newline
-The relative energy change shown in \autoref{fig:0.001b} remains very small, indicating good energy conservation throughout the simulation. This is also reflected in the total energy curve in \autoref{fig:0.001a}, which appears nearly constant.\\
+The relative energy change shown in \autoref{fig:0.001b} stays below approximately $0.005\%$, indicating very good energy conservation throughout the simulation.\\
 \newline
 These results indicate that a timestep of 0.001 ps is sufficiently small to accurately describe the system over the investigated simulation period.
 
-\subsection*{0.02 ps}
+\subsection*{0.01 ps}
 
 \begin{figure}[H]
     \centering
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.020000ps/Task2_energies.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.010000ps/Task2_energies.pdf}
         \caption{Energy evolution}
-        \label{fig:0.02a}
+        \label{fig:0.01a}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.020000ps/Task2_energy_conservation.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.010000ps/Task2_energy_conservation.pdf}
         \caption{Relative change in total energy}
-        \label{fig:0.02b}
+        \label{fig:0.01b}
     \end{subfigure}
 
     \vspace{0.3cm}
 
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.020000ps/Task2_temperature.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.010000ps/Task2_temperature.pdf}
         \caption{Temperature evolution}
-        \label{fig:0.02c}
+        \label{fig:0.01c}
     \end{subfigure}
 
-    \caption{Energy evolution, relative energy change, and temperature evolution for a timestep of 0.02 ps.}
-    \label{fig:combined0.02}
+    \caption{Energy evolution, relative energy change, and temperature evolution for a timestep of 0.01 ps.}
+    \label{fig:combined0.01}
 \end{figure}
 \ \ \\
-Increasing the timestep to 0.02 ps resulted in an average temperature of approximately 15,563.7 K, significantly exceeding the expected range.\\
+A timestep of 0.01 ps resulted in an average temperature of 638.8 K, which is still within the expected range of 600--850 K.\\
 \newline
-As shown in \autoref{fig:0.02b}, the simulation initially exhibits relatively stable energy behaviour. However, after approximately 4.5 ps, a substantial change in total energy can be observed, indicating the beginning of numerical instability.\\
+The energy evolution in \autoref{fig:0.01a} looks similar to that for 0.001 ps, but the relative energy change in \autoref{fig:0.01b} reaches approximately $0.17\%$, which is about 40 times larger than for the smaller timestep. The energy is therefore conserved less accurately, although the simulation remains stable.\\
 \newline
-This behaviour suggests that the timestep is too large to reliably resolve the atomic motion. Although the simulation initially appears stable, numerical errors eventually become sufficiently large to cause a significant deviation from the expected energy conservation.\\
+A timestep of 0.01 ps can thus be used for rough estimates, but the smaller timestep of 0.001 ps was chosen for all later tasks to obtain accurate energy conservation.
+
+\subsection*{0.05 ps}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{task2/dt_0.050000ps/Task2_energies.pdf}
+        \caption{Energy evolution}
+        \label{fig:0.05a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{task2/dt_0.050000ps/Task2_energy_conservation.pdf}
+        \caption{Relative change in total energy}
+        \label{fig:0.05b}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{task2/dt_0.050000ps/Task2_temperature.pdf}
+        \caption{Temperature evolution}
+        \label{fig:0.05c}
+    \end{subfigure}
+
+    \caption{Energy evolution, relative energy change, and temperature evolution for a timestep of 0.05 ps.}
+    \label{fig:combined0.05}
+\end{figure}
+\ \ \\
+Increasing the timestep to 0.05 ps resulted in an average temperature of approximately $6.3\times10^{6}$ K, far outside the expected range.\\
 \newline
-The results demonstrate that a timestep may appear suitable during the initial stages of a simulation but still produce unreliable results over longer periods.
+As shown in \autoref{fig:0.05a} and \autoref{fig:0.05b}, the total energy is not conserved: it grows from approximately \qty{510}{\electronvolt} after the first step to approximately \qty{4.2e5}{\electronvolt} at the end, and the relative change exceeds $1\%$ already after 0.1 ps.\\
+\newline
+The timestep is too large to resolve the atomic motion, so the numerical integration introduces artificial energy into the system and the simulation becomes unstable. The calculated temperature is a consequence of this and is physically meaningless.
 
 \subsection*{0.1 ps}
 
@@ -167,14 +200,14 @@ The results demonstrate that a timestep may appear suitable during the initial s
     \centering
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.100000ps/Task2_energies.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.100000ps/Task2_energies.pdf}
         \caption{Energy evolution}
         \label{fig:0.1a}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.100000ps/Task2_energy_conservation.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.100000ps/Task2_energy_conservation.pdf}
         \caption{Relative change in total energy}
         \label{fig:0.1b}
     \end{subfigure}
@@ -183,7 +216,7 @@ The results demonstrate that a timestep may appear suitable during the initial s
 
     \begin{subfigure}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task2/0.100000ps/Task2_temperature.png}
+        \includegraphics[width=\linewidth]{task2/dt_0.100000ps/Task2_temperature.pdf}
         \caption{Temperature evolution}
         \label{fig:0.1c}
     \end{subfigure}
@@ -192,18 +225,14 @@ The results demonstrate that a timestep may appear suitable during the initial s
     \label{fig:combined0.1}
 \end{figure}
 \ \ \\
-A timestep of 0.1 ps resulted in an average temperature of approximately $1.44\times10^7$ K, far exceeding the expected temperature range.\\
+A timestep of 0.1 ps resulted in an average temperature of approximately $1.3\times10^{7}$ K, far exceeding the expected temperature range.\\
 \newline
-Unlike the smaller timesteps, the total energy increases rapidly from the beginning of the simulation, as shown in \autoref{fig:0.1a}. This increase appears approximately linear throughout the investigated period, indicating severe numerical instability.\\
+The total energy is already positive after the first step (approximately \qty{4.2e3}{\electronvolt}) and increases to approximately \qty{8.8e5}{\electronvolt}, as shown in \autoref{fig:0.1a}. The relative energy change exceeds $1\%$ after only 0.2 ps.\\
 \newline
-The reason for this behaviour is that the timestep is too large to accurately resolve the rapid motion of the atoms. The velocity Verlet algorithm assumes that the forces and accelerations can be used to approximate the motion over each timestep. When the timestep becomes excessively large, the atomic positions and velocities may be updated inaccurately, resulting in increasingly incorrect forces and kinetic energies.\\
-\newline
-Consequently, the numerical integration introduces artificial energy into the system. In this particular simulation, the accumulated errors produce an approximately linear increase in total energy, although such growth is not necessarily linear for all unstable simulations.\\
-\newline
-The extremely high calculated temperature is another consequence of these numerical errors, making it meaningless.\\
+The velocity Verlet algorithm assumes that forces and accelerations can be used to approximate the motion over each timestep. When the timestep becomes this large, the positions and velocities are updated inaccurately, giving increasingly incorrect forces and kinetic energies. The extremely high calculated temperature is another consequence of these numerical errors, making it meaningless.\\
 \newline
 These results clearly demonstrate that a timestep of 0.1 ps is far too large for the simulation.
- 
+
 \section*{Task 3}
 
 The system was equilibrated, using the temperature and pressure scaling routines, at a temperature \qty{773.15}{\kelvin} (\qty{500}{\degreeCelsius}) and a pressure of \qty{1}{\bar}.
@@ -216,7 +245,7 @@ The temperature scaling routine is based on the idea that the temperature $T(t)$
     T(t) = T_{eq} + (T(0) - T_{eq})e^{-t/\tau_T}
 \end{equation}
 \ \ \\
-where $\tau_T$ is the temperature time constant, which was chosen to be $500\Delta t$, equalling \qty{5}{\pico\second} with a time step of \qty{0.001}{\pico\second}.\\
+where $\tau_T$ is the temperature time constant, which was chosen to be $500\Delta t$, equalling \qty{0.5}{\pico\second} with a time step of \qty{0.001}{\pico\second}.\\
 \newline
 Differentiating with respect to time gives the desired rate
 of change of the temperature:
@@ -238,7 +267,7 @@ The pressure scaling routine is based on the same idea as the temperature scalin
     P(t) = P_{eq} + (P(0) - P_{eq})e^{-t/\tau_P}
 \end{equation}
 \ \ \\
-where $\tau_P$ is the pressure time constant, which was chosen to be $500\Delta t$, equalling \qty{5}{\pico\second} with a time step of \qty{0.001}{\pico\second}.\\
+where $\tau_P$ is the pressure time constant, which was chosen to be $500\Delta t$, equalling \qty{0.5}{\pico\second} with a time step of \qty{0.001}{\pico\second}.\\
 \newline
 As with temperature scaling, differentiating with respect to time gives the desired rate of change of the pressure:
 
@@ -284,41 +313,36 @@ temperature scaling routine gives:
     v'_i = \sqrt{\alpha_T}\sqrt[3]{\alpha_P}v_i
 \end{equation}
 \subsection*{Results}
-
-The simulation was divided into two stages, first an equilibration run of \qty{10}{\pico\second}, followed by a simulation in the microcanonical ensemble (NVE) of \qty{10}{\pico\second} with scaling routines disabled. A time step of \qty{0.001}{\pico\second} was used throughout both stages.
+The simulation was divided into two stages, first an equilibration run of \qty{20}{\pico\second} with temperature and pressure scaling, followed by a simulation in the microcanonical ensemble (NVE) of \qty{80}{\pico\second} with the scaling routines disabled. A time step of \qty{0.001}{\pico\second} was used throughout both stages.
 
 \begin{figure}[H]
     \centering
     \begin{subfigure}{0.49\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task3/10-10/equilibration.pdf}
+        \includegraphics[width=\linewidth]{task3/equilibration.pdf}
         \caption{Equilibration.}
-        \label{fig:task3_equ_10_10}
+        \label{fig:task3_equ}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.49\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures/Task3/10-10/constant.pdf}
+        \includegraphics[width=\linewidth]{task3/production.pdf}
         \caption{Constant energy and volume.}
-        \label{fig:task3_const_10_10}
+        \label{fig:task3_const}
     \end{subfigure}
-    \caption{Time evolution of the temperature, pressure and lattice parameter for a \qty{10}{\pico\second} equilibration followed by a \qty{10}{\pico\second} NVE simulation.}
-    \label{fig:task3_10_10}
+    \caption{Time evolution of the temperature, pressure and lattice parameter for a \qty{20}{\pico\second} equilibration followed by an \qty{80}{\pico\second} NVE simulation.}
+    \label{fig:task3}
 \end{figure}
 \ \ \\
-% What is the lattice parameter of the equilibrated system? Is it what you expect?
-The equilibration simulation run yielded a lattice parameter of approximately \qty{4.11}{\angstrom}. The increase in the lattice parameter from its initial value of \qty{4.03}{\angstrom} is expected considering the thermal expansion of aluminium. The obtained lattice parameter deviates by approximately \qty{0.2}{\percent} from the reference value \qty{4.10322}{\angstrom} at \qty{500}{\degreeCelsius} \cite{nakashima2020}.\\ 
+The equilibration simulation run yielded a lattice parameter of approximately \qty{4.112}{\angstrom} (average over the last \qty{2}{\pico\second}). The increase in the lattice parameter from its initial value of \qty{4.03}{\angstrom} is expected considering the thermal expansion of aluminium. The obtained lattice parameter deviates by approximately \qty{0.2}{\percent} from the reference value \qty{4.10322}{\angstrom} at \qty{500}{\degreeCelsius} \cite{nakashima2020}.\\
 \newline
-% Determine the temperature T and pressure P using constant energy and volume simulation by making a time-average along the MD trajectory.
-During the NVE simulation, a time-averaged temperature of \qty{772.9162}{\kelvin} was achieved, with a standard deviation of \qty{29.6609}{\kelvin}. The average temperature is consistent with the desired equilibrium temperature of \qty{773.15}{\kelvin}, deviating only by approximately \qty{0.03}{\percent}.\\
+During the NVE simulation, a time-averaged temperature of \qty{771.95}{\kelvin} was achieved, with a standard deviation of \qty{27.80}{\kelvin}. The average temperature is consistent with the desired equilibrium temperature of \qty{773.15}{\kelvin}, deviating only by approximately \qty{0.16}{\percent}.\\
 \newline
-A time-averaged pressure of \qty{8.4191}{\bar} was achieved, with a standard deviation of \qty{1678.9835}{\bar}. The instantaneous pressure shows large fluctuations between negative and positive pressure, a behaviour expected when simulating a small system as mentioned in the problem description. The time-averaged pressure is close to the desired equilibrium pressure of \qty{1}{\bar} relative to the fluctuations. However, the time-averaged pressure deviated considerably between simulations with different equilibration durations, meaning it most likely depends on the state where the scaling routines are disabled.\\
+A time-averaged pressure of \qty{-38.4}{\bar} was achieved, with a standard deviation of \qty{1604}{\bar}. The instantaneous pressure shows large fluctuations between negative and positive pressure, a behaviour expected when simulating a small system as mentioned in the problem description. The time-averaged pressure is close to the desired equilibrium pressure of \qty{1}{\bar} relative to the fluctuations.\\
 \newline
-% Convince yourself that the system is in a solid state by plotting the components of the position as a function of time for a few different particles. Verify that the particles stay close to their initial positions also for long times.
-To verify that the system remained in a solid state, the positions of the first four particles were plotted as functions of time during the NVE simulation.\\
+To verify that the system remained in a solid state, the positions of the first four particles were plotted as functions of time during the \qty{80}{\pico\second} NVE simulation.\\
 \newline
-As seen in \autoref{fig:particle_positions_10_10}, the particles oscillate around their theoretical FCC lattice positions, given by:
-
+As seen in \autoref{fig:particle_positions}, the particles oscillate around their theoretical FCC lattice positions, given by:
 \begin{equation}
     q^{eq}_0 = a\left(0, 0, 0\right), \qquad
     q^{eq}_1 = a\left(\frac{1}{2}, \frac{1}{2}, 0\right), \qquad
@@ -326,30 +350,19 @@ As seen in \autoref{fig:particle_positions_10_10}, the particles oscillate aroun
     q^{eq}_3 = a\left(\frac{1}{2}, 0, \frac{1}{2}\right)
 \end{equation}
 \ \ \\
-where $a$ is the lattice parameter of the equilibrated system which approximately equals \qty{4.11}{\angstrom}. The particles remain close to their respective FCC lattice positions without showing significant displacement, consistent with the expected behaviour of aluminium in a solid state.\\
-\newline
-To verify that the particles remained close to their their lattice positions also for longer times, the NVE simulation was extended to \qty{100}{\pico\second}. As seen in \autoref{fig:particle_positions_10_100}, the longer run exhibited the same behaviour.
+where $a$ is the lattice parameter of the equilibrated system which approximately equals \qty{4.11}{\angstrom}. The particles remain close to their respective FCC lattice positions without showing significant displacement, also over the full \qty{80}{\pico\second}, consistent with the expected behaviour of aluminium in a solid state.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]
-        {Figures/Task3/10-10/particle_positions.pdf}
-    \caption{Time evolution of the positions of the first four particles during the \qty{10}{\pico\second} NVE simulation.}
-    \label{fig:particle_positions_10_10}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]
-        {Figures/Task3/10-100/particle_positions.pdf}
-    \caption{Time evolution of the positions of the first four particles during the \qty{100}{\pico\second} NVE simulation.}
-    \label{fig:particle_positions_10_100}
+    \includegraphics[width=0.85\textwidth]{task3/particle_positions.pdf}
+    \caption{Time evolution of the positions of the first four particles during the \qty{80}{\pico\second} NVE simulation.}
+    \label{fig:particle_positions}
 \end{figure}
 
 \section*{Task 4}
 The simulation was repeated for aluminium in the liquid state at a target temperature of \qty{973.15}{\kelvin} (\qty{700}{\degreeCelsius}) and a pressure of \qty{1}{\bar}. The same velocity Verlet algorithm, thermostat, and barostat as in Task 3 were used.\\
 \newline
-To ensure that the initially solid FCC structure melted, the simulation was divided into three stages. First, the system was heated to \qty{1500}{\kelvin} for \qty{20}{\pico\second}, with both temperature and pressure scaling enabled. The system was then cooled and equilibrated at the target temperature of \qty{973.15}{\kelvin} and pressure of \qty{1}{\bar} for another \qty{20}{\pico\second}. Finally, the scaling routines were disabled, and a \qty{100}{\pico\second} simulation was performed in the microcanonical ensemble (NVE).\\
+To ensure that the initially solid FCC structure melted, the simulation was divided into three stages. First, the system was heated to \qty{1500}{\kelvin} for \qty{20}{\pico\second}, with both temperature and pressure scaling enabled. The system was then cooled and equilibrated at the target temperature of \qty{973.15}{\kelvin} and pressure of \qty{1}{\bar} for another \qty{20}{\pico\second}. Finally, the scaling routines were disabled, and an \qty{80}{\pico\second} simulation was performed in the microcanonical ensemble (NVE).\\
 \newline
 A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
 
@@ -360,7 +373,7 @@ A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
     \begin{subfigure}{0.49\textwidth}
         \centering
         \includegraphics[width=\linewidth]
-            {Figures/Task4/Task4_temperature.png}
+            {task4/Task4_temperature.pdf}
         \caption{Temperature evolution.}
         \label{fig:task4_temperature}
     \end{subfigure}
@@ -368,7 +381,7 @@ A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
     \begin{subfigure}{0.49\textwidth}
         \centering
         \includegraphics[width=\linewidth]
-            {Figures/Task4/Task4_pressure.png}
+            {task4/Task4_pressure.pdf}
         \caption{Pressure evolution (0.5 ps moving average).}
         \label{fig:task4_pressure}
     \end{subfigure}
@@ -378,7 +391,7 @@ A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
     \begin{subfigure}{0.75\textwidth}
         \centering
         \includegraphics[width=\linewidth]
-            {Figures/Task4/Task4_lattice_parameter.png}
+            {task4/Task4_lattice_parameter.pdf}
         \caption{Evolution of the effective lattice parameter.}
         \label{fig:task4_lattice}
     \end{subfigure}
@@ -388,12 +401,12 @@ A timestep of \qty{0.001}{\pico\second} was used throughout all three stages.
     \label{fig:task4_equilibration}
 \end{figure}
 \ \ \\
-As shown in \autoref{fig:task4_temperature}, the temperature initially increases towards \qty{1500}{\kelvin}, before being reduced to the target temperature of \qty{973.15}{\kelvin} after \qty{20}{\pico\second}. During the subsequent equilibration, the temperature stabilizes around the target value. When the thermostat is disabled after \qty{40}{\pico\second}, the temperature continues to fluctuate around approximately the same value, indicating that the system has reached a relatively stable thermal state.\\
+As shown in \autoref{fig:task4_temperature}, the temperature initially increases towards \qty{1500}{\kelvin}, before being reduced to the target temperature of \qty{973.15}{\kelvin} after \qty{20}{\pico\second}. During the subsequent equilibration, the temperature stabilizes around the target value. When the thermostat is disabled after \qty{40}{\pico\second}, the temperature continues to fluctuate around approximately the same value (time average \qty{975.8}{\kelvin}), indicating that the system has reached a relatively stable thermal state.\\
 \newline
-The pressure evolution in \autoref{fig:task4_pressure} shows large initial fluctuations, followed by a decrease towards the target pressure. During the NVE simulation, the pressure continues to fluctuate considerably around low pressures. As in Task 3, these fluctuations are expected due to the relatively small number of atoms in the simulated system.
+The pressure evolution in \autoref{fig:task4_pressure} shows large initial fluctuations, followed by a decrease towards the target pressure. During the NVE simulation, the pressure fluctuates considerably (standard deviation approximately \qty{3100}{\bar}) around a time-averaged value of \qty{-464}{\bar}, which is small relative to the fluctuations. As in Task 3, these fluctuations are expected due to the relatively small number of atoms in the simulated system.
 
 \subsection*{Equilibrium lattice parameter}
-The evolution of the simulation cell size is shown in \autoref{fig:task4_lattice}. During the initial heating stage, the effective lattice parameter increases from approximately \qty{4.03}{\angstrom} to \qty{4.32}{\angstrom}. When the system is cooled to the target temperature, the effective lattice parameter decreases before stabilizing at approximately \qty{4.24}{\angstrom}.\\
+The evolution of the simulation cell size is shown in \autoref{fig:task4_lattice}. During the initial heating stage, the effective lattice parameter increases from approximately \qty{4.03}{\angstrom} to \qty{4.33}{\angstrom}. When the system is cooled to the target temperature, the effective lattice parameter decreases before stabilizing at approximately \qty{4.24}{\angstrom}.\\
 \newline
 Since the liquid does not have a regular crystal lattice, the effective lattice parameter is defined as the simulation cell length divided by the number of initial FCC unit cells along each direction:
 
@@ -408,14 +421,14 @@ This corresponds to an increase of approximately 3\% in the effective lattice pa
 During the NVE simulation, the effective lattice parameter remains constant because the volume is fixed and the barostat is disabled.
 
 \subsection*{Verification of the liquid state}
-To verify that the system was in a liquid state, the positions of the first three atoms were plotted as functions of time during the \qty{100}{\pico\second} NVE simulation.
+To verify that the system was in a liquid state, the positions of the first four atoms were plotted as functions of time during the \qty{80}{\pico\second} NVE simulation.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]
-        {Figures/Task4/Task4_particle_positions.png}
+        {task4/Task4_particle_positions.pdf}
     \caption{Time evolution of the x, y, and z coordinates of the first
-    three atoms during the NVE simulation.}
+    four atoms during the NVE simulation.}
     \label{fig:task4_positions}
 \end{figure}
 \ \ \\
@@ -435,13 +448,13 @@ where $t_0$ is the start of the NVE simulation.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task4/Task4_particle_displacements.png}
-    \caption{Displacement of the first three atoms relative to their
+        {task4/Task4_particle_displacements.pdf}
+    \caption{Displacement of the first four atoms relative to their
     positions at the beginning of the NVE simulation.}
     \label{fig:task4_displacements}
 \end{figure}
 \ \ \\
-As shown in \autoref{fig:task4_displacements}, the atoms move substantially away from their initial positions, with displacements reaching approximately 15--25 \AA{} during the simulation.\\
+As shown in \autoref{fig:task4_displacements}, the atoms move substantially away from their initial positions, with displacements reaching approximately 11--32 \AA{} during the simulation.\\
 \newline
 These displacements are considerably larger than the initial interatomic distances, indicating that the atoms are not simply vibrating around fixed lattice positions.\\
 \newline
@@ -452,13 +465,13 @@ To verify that the NVE simulation remained numerically stable, the relative chan
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task4/Task4_energy_conservation.png}
+        {task4/Task4_energy_conservation.pdf}
     \caption{Relative change in total energy during the
-    \qty{100}{\pico\second} NVE simulation.}
+    \qty{80}{\pico\second} NVE simulation.}
     \label{fig:task4_energy_conservation}
 \end{figure}
 \ \ \\
-As shown in \autoref{fig:task4_energy_conservation}, the relative energy change remains very small throughout the simulation, with fluctuations generally within approximately $\pm 0.0005\%$.\\
+As shown in \autoref{fig:task4_energy_conservation}, the relative energy change remains very small throughout the simulation, with fluctuations within approximately $\pm 0.0006\%$.\\
 \newline
 No significant systematic energy drift can be observed over the investigated period. This indicates that the selected timestep of \qty{0.001}{\pico\second} provides good energy conservation, even for the longer liquid-state simulation.
 
@@ -469,7 +482,7 @@ The effective lattice parameter increased from approximately \qty{4.11}{\angstro
 \newline
 Furthermore, the atomic trajectories show substantial displacement from the initial positions, unlike the localized oscillations observed in Task 3. This provides strong evidence that the atoms are diffusing through the system rather than remaining confined to fixed lattice positions.\\
 \newline
-Finally, the NVE simulation exhibited good total energy conservation throughout the \qty{100}{\pico\second} simulation, supporting the suitability of the selected timestep.
+Finally, the NVE simulation exhibited good total energy conservation throughout the \qty{80}{\pico\second} simulation, supporting the suitability of the selected timestep.
 
 
 \section*{Task 5}
@@ -515,7 +528,7 @@ The calculated mean squared displacements for solid and liquid aluminium are pre
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task5/Task5_solid_msd.png}
+        {task5/Task5_solid_msd.pdf}
     \caption{Mean squared displacement of solid aluminium
     at $500\,^\circ$C and $1$ bar.}
     \label{fig:task5_solid_msd}
@@ -533,11 +546,11 @@ This is because the atoms mainly vibrate around their equilibrium positions, ins
 \newline
 As shown in \autoref{fig:task5_solid_msd}, the MSD initially increases rapidly, followed by some oscillations before settling around a constant value. The oscillations at short time lags are consistent with the atoms vibrating around their equilibrium positions.\\
 \newline
-The plateau value was estimated by taking the average MSD over the interval from 15 to 25 ps, giving
+The plateau value was estimated by taking the average MSD over the interval from 24 to 40 ps, giving
 
 \begin{equation}
     \Delta_{\mathrm{MSD}}(t \rightarrow \infty)
-    \approx 0.18536\,\mathrm{\AA^2}.
+    \approx 0.1864\,\mathrm{\AA^2}.
 \end{equation}
 \ \ \\
 The MSD remains close to this value throughout the selected interval, with only small fluctuations. This agrees with the behaviour expected for a solid according to the lecture notes, where the atoms remain localized rather than diffusing through the material.
@@ -547,7 +560,7 @@ The MSD remains close to this value throughout the selected interval, with only 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task5/Task5_liquid_msd.png}
+        {task5/Task5_liquid_msd.pdf}
     \caption{Mean squared displacement of liquid aluminium
     at $700\,^\circ$C and $1$ bar.}
     \label{fig:task5_liquid_msd}
@@ -571,20 +584,20 @@ where $D_s$ is the self-diffusion coefficient. This means that the MSD should in
 \ \ \\
 As shown in \autoref{fig:task5_liquid_msd}, the MSD increases almost linearly throughout the simulation. This differs considerably from the solid, where the MSD approaches a constant value.\\
 \newline
-To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 10 to 40 ps was used for the fit.\\
+To determine the self-diffusion coefficient, a straight line was fitted to the approximately linear part of the liquid MSD curve. The interval from 8 to 32 ps was used for the fit ($R^2 = 0.99997$).\\
 \newline
-The resulting slope was $3.3283\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
+The resulting slope was $3.2296\,\mathrm{\AA^2/ps}$. Using \autoref{eq:task5_diffusion}, the self-diffusion coefficient was calculated as
 
 \begin{equation}
     D_s =
-    \frac{3.3283}{6}
-    \approx 0.55472\,\mathrm{\AA^2/ps}
-    \approx 5.55 \times 10^{-9}\,\mathrm{m^2/s}.
+    \frac{3.2296}{6}
+    \approx 0.5383\,\mathrm{\AA^2/ps}
+    \approx 5.38 \times 10^{-9}\,\mathrm{m^2/s}.
 \end{equation}
 \ \ \\
 The calculated MSD curve is also very smooth, with the linear fit following it closely over the selected interval. One possible explanation is that the calculation averages over all 256 atoms and multiple starting times, which reduces the fluctuations in the result. However, the smoothness alone does not guarantee that the calculation is correct.\\
 \newline
-The results agree with the different behaviours described in the lecture notes. The MSD of solid aluminium approaches a constant value of approximately $0.18536\,\mathrm{\AA^2}$, while the liquid MSD continues increasing with time. The linear increase in the liquid state is consistent with atomic diffusion, from which the self-diffusion coefficient was determined.
+The results agree with the different behaviours described in the lecture notes. The MSD of solid aluminium approaches a constant value of approximately $0.1864\,\mathrm{\AA^2}$, while the liquid MSD continues increasing with time. The linear increase in the liquid state is consistent with atomic diffusion, from which the self-diffusion coefficient was determined.
 
 
 
@@ -623,9 +636,9 @@ The same direct time-correlation algorithm as in Task 5 was used, based on Eq. 7
 \ \ \\
 where the same notation as in Task 5 is used. By varying $\ell$, the velocity autocorrelation function can be determined as a function of the time lag.\\
 \newline
-The velocities of all 256 atoms were saved every $0.01$ ps during the NVE simulation, giving a total of 10000 recorded frames. Unlike in Task 5, every recorded frame within each chunk was used as a starting time, and the velocity autocorrelation function was evaluated at time-lag intervals of $0.01$ ps. The maximum time lag was limited to 5 ps.\\
+The velocities of all 256 atoms were saved every $0.01$ ps during the NVE simulation, giving a total of 8000 recorded frames. Unlike in Task 5, every recorded frame within each chunk was used as a starting time, and the velocity autocorrelation function was evaluated at time-lag intervals of $0.01$ ps. The maximum time lag was limited to 5 ps.\\
 \newline
-As suggested in the assignment, the recorded data was divided into chunks of 2000 frames, corresponding to 20 ps of sampled simulation time per chunk. This gave a total of five chunks. The velocity autocorrelation function was calculated separately for each chunk, after which the results were averaged according to
+As suggested in the assignment, the recorded data was divided into chunks of 2000 frames, corresponding to 20 ps of sampled simulation time per chunk. This gave a total of four chunks. The velocity autocorrelation function was calculated separately for each chunk, after which the results were averaged according to
 
 \begin{equation}
     \Phi(\ell\Delta t) =
@@ -666,7 +679,7 @@ The velocity autocorrelation function was also calculated using the Fast Correla
 \ \ \\
 where $\omega$ is the angular frequency. The velocity autocorrelation function can thereby be obtained by performing an inverse Fourier transform of the power spectrum.\\
 \newline
-The same division of the velocity data into five chunks of 2000 frames was used as in the direct time-correlation algorithm. Zero-padding was used to avoid unwanted correlations caused by the periodic nature of the FFT. For each chunk of $M$ recorded frames, $M$ zeroes were added to each velocity component.\\
+The same division of the velocity data into four chunks of 2000 frames was used as in the direct time-correlation algorithm. Zero-padding was used to avoid unwanted correlations caused by the periodic nature of the FFT. For each chunk of $M$ recorded frames, $M$ zeroes were added to each velocity component.\\
 \newline
 The FFT was applied separately to each velocity component of each atom, giving the summed squared Fourier amplitudes
 
@@ -693,7 +706,7 @@ where $\hat{v}_{i,\alpha,k}$ is the discrete Fourier transform of velocity compo
 \ \ \\
 where $M$ is the number of recorded frames in each chunk, excluding the added zeroes. The factor $M-\ell$ accounts for the number of available starting times for each time lag.\\
 \newline
-The resulting velocity autocorrelation functions were averaged over the five chunks using \autoref{eq:task6_chunk_average}. The same time-lag intervals and maximum time lag as in the direct time-correlation algorithm were used.\\
+The resulting velocity autocorrelation functions were averaged over the four chunks using \autoref{eq:task6_chunk_average}. The same time-lag intervals and maximum time lag as in the direct time-correlation algorithm were used.\\
 \newline
 The Fast Correlation Algorithm was implemented in Python using the FFT functions provided by NumPy. The squared Fourier amplitudes were also saved for use in Task 7.
 
@@ -704,18 +717,18 @@ The velocity autocorrelation functions calculated using the direct time-correlat
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task6/Task6_vacf_comparison.png}
+        {task6/Task6_vacf_comparison.pdf}
     \caption{Velocity autocorrelation function of liquid aluminium
     calculated using the direct time-correlation algorithm and the Fast Correlation Algorithm.}
     \label{fig:task6_vacf_comparison}
 \end{figure}
 \ \ \\
-Using \autoref{eq:task6_initial} and the target temperature of $973.15$ K, the theoretical initial value of the velocity autocorrelation function was calculated as
+Using \autoref{eq:task6_initial} and the average NVE temperature of $975.85$ K, the theoretical initial value of the velocity autocorrelation function was calculated as
 
 \begin{equation}
     \Phi_{\mathrm{theoretical}}(0) =
     \frac{3k_BT}{m_{\mathrm{Al}}}
-    \approx 89.9684\,\mathrm{\AA^2/ps^2}.
+    \approx 90.2178\,\mathrm{\AA^2/ps^2}.
 \end{equation}
 \ \ \\
 The initial values obtained using the two numerical methods, together with the theoretical value, are presented in \autoref{tab:task6_initial_values}.
@@ -728,28 +741,28 @@ The initial values obtained using the two numerical methods, together with the t
         \hline
         Method & $\Phi(0)$ [$\mathrm{\AA^2/ps^2}$] \\
         \hline
-        Theoretical value & 89.9684 \\
-        Direct algorithm & 91.0104 \\
-        Fast Correlation Algorithm & 91.0104 \\
+        Theoretical value & 90.2178 \\
+        Direct algorithm & 90.2175 \\
+        Fast Correlation Algorithm & 90.2175 \\
         \hline
     \end{tabular}
 \end{table}
 \ \ \\
-Both numerical methods gave the same initial value, which was approximately $1.16\%$ higher than the theoretical value. This difference may be explained by the theoretical value being calculated using the target temperature rather than the actual average temperature during the NVE simulation.\\
+Both numerical methods gave the same initial value, which deviates by only approximately $0.0003\%$ from the theoretical value. The theoretical value was calculated using the actual average temperature during the NVE simulation, since the temperature in the NVE ensemble fluctuates around, and is not controlled to, the target temperature.\\
 \newline
 As shown in \autoref{fig:task6_vacf_comparison}, the velocity autocorrelation function initially decreases rapidly before settling around zero. To better examine the behaviour at shorter time lags, the first $0.5$ ps of the curve is shown in \autoref{fig:task6_vacf_zoom}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task6/Task6_vacf_zoom.png}
+        {task6/Task6_vacf_zoom.pdf}
     \caption{Velocity autocorrelation function for time lags between 0 and 0.5 ps.}
     \label{fig:task6_vacf_zoom}
 \end{figure}
 \ \ \\
-The velocity autocorrelation function becomes negative after approximately $0.05$ ps and reaches a minimum of approximately $-15\,\mathrm{\AA^2/ps^2}$ at a time lag of $0.07$ ps. The negative correlation indicates that the atoms tend to move in the opposite direction to that of their earlier velocities. This can be explained by interactions with neighbouring atoms causing their direction of movement to change.\\
+The velocity autocorrelation function becomes negative after approximately $0.06$ ps and reaches a minimum of approximately $-14.7\,\mathrm{\AA^2/ps^2}$ at a time lag of $0.07$ ps. The negative correlation indicates that the atoms tend to move in the opposite direction to that of their earlier velocities. This can be explained by interactions with neighbouring atoms causing their direction of movement to change.\\
 \newline
-After approximately $0.23$ ps, the velocity autocorrelation function remains close to zero, with only small fluctuations. This agrees with the expected long-time behaviour given by \autoref{eq:task6_longtime}.
+After approximately $0.21$ ps, the velocity autocorrelation function remains close to zero, with only small fluctuations. This agrees with the expected long-time behaviour given by \autoref{eq:task6_longtime}.
 
 
 \subsection*{Comparison of the two methods}
@@ -758,7 +771,7 @@ From both \autoref{fig:task6_vacf_comparison} and \autoref{fig:task6_vacf_zoom},
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]
-        {Figures/Task6/Task6_vacf_difference.png}
+        {task6/Task6_vacf_difference.pdf}
     \caption{Difference between the velocity autocorrelation functions calculated using the direct time-correlation algorithm and the Fast Correlation Algorithm.}
     \label{fig:task6_vacf_difference}
 \end{figure}
@@ -770,12 +783,12 @@ From \autoref{fig:task6_vacf_difference}, the largest absolute difference betwee
     \Phi_{\mathrm{FFT}}(t) -
     \Phi_{\mathrm{direct}}(t)
     \right|
-    \approx 4.1 \times 10^{-11}\,\mathrm{\AA^2/ps^2}.
+    \approx 4.4 \times 10^{-11}\,\mathrm{\AA^2/ps^2}.
 \end{equation}
 \ \ \\
 This difference is negligible in comparison to the magnitude of the calculated velocity autocorrelation function and can most likely be explained by floating-point rounding errors and the precision used when saving the results.\\
 \newline
-Since both methods used the same five chunks of 2000 frames, the same starting times and the same normalization, almost identical results were expected. The small difference between the two methods indicates that the Fast Correlation Algorithm, including the zero-padding and normalization, was implemented correctly in relation to the direct algorithm.\\
+Since both methods used the same four chunks of 2000 frames, the same starting times and the same normalization, almost identical results were expected. The small difference between the two methods indicates that the Fast Correlation Algorithm, including the zero-padding and normalization, was implemented correctly in relation to the direct algorithm.\\
 \newline
 The results obtained using both methods agree with the expected behaviour of the velocity autocorrelation function, with an initial value close to that predicted by the equipartition theorem and a loss of velocity correlation at longer time lags.
 
@@ -795,17 +808,54 @@ The results obtained using both methods agree with the expected behaviour of the
 
 \section{Source Code}
 
-Include all source code here in the appendix. Keep the code formatting clean,
-use indentation, and comment your code to make it easy to understand. Also,
-break lines that are too long. (Keep them under 80 characters!)
+The complete source code is listed below.
 
-\subsection{Calculating pi using matlab: \texttt{pi.m}}
-\lstinputlisting[language=matlab,numbers=left]{Code/pi.m}
+\subsection{Simulation parameters: \texttt{include/config.h}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{include/config.h}
 
-\subsection{Calculating pi using python: \texttt{pi.py}}
-\lstinputlisting[language=python,numbers=left]{Code/pi.py}
+\subsection{Molecular dynamics loop: \texttt{src/md\_simulation.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/md_simulation.c}
 
-\subsection{Calculating pi using C: \texttt{pi.c}}
-\lstinputlisting[language=c,numbers=left]{Code/pi.c}
+\subsection{Task 1: \texttt{src/task1.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task1.c}
+
+\subsection{Task 2: \texttt{src/task2.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task2.c}
+
+\subsection{Task 3: \texttt{src/task3.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task3.c}
+
+\subsection{Task 4: \texttt{src/task4.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task4.c}
+
+\subsection{Task 5: \texttt{src/task5.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task5.c}
+
+\subsection{Task 6: \texttt{src/task6.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/task6.c}
+
+\subsection{Task runner: \texttt{src/run.c}}
+\lstinputlisting[language=c,numbers=left,breaklines=true]{src/run.c}
+
+\subsection{Plot helpers: \texttt{analysis/plots/common.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/common.py}
+
+\subsection{Task 1 plot: \texttt{analysis/plots/task1\_quadratic\_fit.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task1_quadratic_fit.py}
+
+\subsection{Task 2 plots: \texttt{analysis/plots/task2\_plots.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task2_plots.py}
+
+\subsection{Task 3 plots: \texttt{analysis/plots/task3\_plot.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task3_plot.py}
+
+\subsection{Task 4 plots: \texttt{analysis/plots/task4\_plots.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task4_plots.py}
+
+\subsection{Task 5 plots: \texttt{analysis/plots/task5\_plots.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task5_plots.py}
+
+\subsection{Task 6 plots: \texttt{analysis/plots/task6\_plots.py}}
+\lstinputlisting[language=python,numbers=left,breaklines=true]{analysis/plots/task6_plots.py}
 
 \end{document}
