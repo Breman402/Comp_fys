@@ -6,7 +6,11 @@
 static int make_results_dirs(void) {
   const char* dirs[] = {RESULTS_DIR, TASK1_DIR, TASK2_DIR, TASK3_DIR, TASK4_DIR, TASK5_DIR, TASK6_DIR};
   for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++) {
+#ifdef _WIN32
+    if (mkdir(dirs[i]) != 0 && errno != EEXIST) {
+#else
     if (mkdir(dirs[i], 0755) != 0 && errno != EEXIST) {
+#endif
       perror(dirs[i]);
       return 1;
     }
