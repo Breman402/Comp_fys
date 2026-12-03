@@ -2,19 +2,6 @@
 #include "md_simulation.h"
 #include "tasks.h"
 
-#define T_MELT MELT_TEMPERATURE_K
-#define T_EQ LIQUID_TEMPERATURE_K
-#define P_EQ (PRESSURE_BAR * BAR_TO_INTERNAL)
-
-#define timeStep MD_TIMESTEP_PS
-#define MELTING_TIME TASK4_MELT_TIME_PS
-#define EQUILIBRATION_TIME EQUILIBRATION_TIME_PS
-#define PRODUCTION_TIME PRODUCTION_TIME_PS
-
-#define MELTING_STEPS ((unsigned int)(MELTING_TIME / timeStep + 0.5))
-#define EQUILIBRATION_STEPS ((unsigned int)(EQUILIBRATION_TIME / timeStep + 0.5))
-#define PRODUCTION_STEPS ((unsigned int)(PRODUCTION_TIME / timeStep + 0.5))
-
 int task4(void) {
   int status = 1;
 
@@ -60,13 +47,13 @@ int task4(void) {
           velocities,
           forces,
           &cell_length,
-          timeStep,
+          MD_TIMESTEP_PS,
           MELTING_STEPS,
           0.0,
           1,  // Thermostat enabled
           1,  // Barostat enabled
-          T_MELT,
-          P_EQ) != 0) {
+          MELT_TEMPERATURE_K,
+          PRESSURE_INTERNAL) != 0) {
     goto cleanup;
   }
 
@@ -93,13 +80,13 @@ int task4(void) {
           velocities,
           forces,
           &cell_length,
-          timeStep,
+          MD_TIMESTEP_PS,
           EQUILIBRATION_STEPS,
-          MELTING_TIME,
+          TASK4_MELT_TIME_PS,
           1,  // Thermostat enabled
           1,  // Barostat enabled
-          T_EQ,
-          P_EQ) != 0) {
+          LIQUID_TEMPERATURE_K,
+          PRESSURE_INTERNAL) != 0) {
     goto cleanup;
   }
 
@@ -131,13 +118,13 @@ int task4(void) {
           velocities,
           forces,
           &cell_length,
-          timeStep,
+          MD_TIMESTEP_PS,
           PRODUCTION_STEPS,
-          MELTING_TIME + EQUILIBRATION_TIME,
+          TASK4_MELT_TIME_PS + EQUILIBRATION_TIME_PS,
           0,  // Thermostat disabled
           0,  // Barostat disabled
-          T_EQ,
-          P_EQ) != 0) {
+          LIQUID_TEMPERATURE_K,
+          PRESSURE_INTERNAL) != 0) {
     goto cleanup;
   }
 

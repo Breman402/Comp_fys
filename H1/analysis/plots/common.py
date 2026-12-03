@@ -1,7 +1,7 @@
 """Shared paths for the H1 analysis scripts (independent of the working directory)."""
 
-import re
 from pathlib import Path
+import yaml
 
 H1_DIR = Path(__file__).resolve().parents[2]
 RESULTS_DIR = H1_DIR / "results"
@@ -19,14 +19,9 @@ def figures_dir(task):
 
 
 def load_config():
-    """Numeric `#define NAME value` entries of include/config.h (single source of parameters)."""
-    pattern = re.compile(r"^#define\s+(\w+)\s+(-?\d+\.?\d*(?:[eE][-+]?\d+)?)\s*(?://.*)?$")
-    config = {}
-    for line in (H1_DIR / "include" / "config.h").read_text().splitlines():
-        match = pattern.match(line)
-        if match:
-            config[match.group(1)] = float(match.group(2))
+    path = RESULTS_DIR / "config.yaml"
+    with path.open(encoding="utf-8") as file:
+        config = yaml.safe_load(file)
+    if not isinstance(config, dict):
+        raise ValueError(f"{path} must contain a YAML mapping of settings")
     return config
-
-
-CONFIG = load_config()

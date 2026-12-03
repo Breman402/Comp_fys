@@ -2,15 +2,9 @@
 #include "tasks.h"
 #include "md_simulation.h"
 
-#define P_EQ (PRESSURE_BAR * BAR_TO_INTERNAL)
-
 int task3(void)
 {
     int status = 1;
-
-    const double timeStep = MD_TIMESTEP_PS;
-    const unsigned int EQUILIBRATION_STEPS = (unsigned int)(EQUILIBRATION_TIME_PS / timeStep + 0.5);
-    const unsigned int PRODUCTION_STEPS = (unsigned int)(PRODUCTION_TIME_PS / timeStep + 0.5);
 
     double cell_length = N_CELLS * EQUILIBRIUM_LATTICE_PARAMETER;
 
@@ -55,13 +49,13 @@ int task3(void)
         velocities,
         forces,
         &cell_length,
-        timeStep,
+        MD_TIMESTEP_PS,
         EQUILIBRATION_STEPS,
         0.0,
         1, // Thermostat enabled
         1, // Barostat enabled
         SOLID_TEMPERATURE_K,
-        P_EQ
+        PRESSURE_INTERNAL
     ) != 0) {
         goto cleanup;
     }
@@ -92,13 +86,13 @@ int task3(void)
         velocities,
         forces,
         &cell_length,
-        timeStep,
+        MD_TIMESTEP_PS,
         PRODUCTION_STEPS,
-        EQUILIBRATION_STEPS * timeStep,
+        EQUILIBRATION_STEPS * MD_TIMESTEP_PS,
         0, // Thermostat disabled
         0, // Barostat disabled
         SOLID_TEMPERATURE_K,
-        P_EQ
+        PRESSURE_INTERNAL
     ) != 0) {
         goto cleanup;
     }
