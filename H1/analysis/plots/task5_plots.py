@@ -1,19 +1,3 @@
-"""Plot Task 5 mean squared displacement (MSD) results from the C program.
-
-Expected input files (in results/task5/):
-    solid.csv
-    liquid.csv
-
-Expected CSV columns:
-    time_ps,msd_A2,num_origins
-
-The solid plateau and liquid diffusion fit are estimated from user-selectable
-intervals. The default intervals are *initial suggestions*; inspect the plots
-and adjust them before reporting numerical values.
-
-Requires: numpy, pandas, matplotlib
-"""
-
 from pathlib import Path
 import argparse
 

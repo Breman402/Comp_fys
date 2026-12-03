@@ -1,5 +1,3 @@
-"""Shared paths for the H1 analysis scripts (independent of the working directory)."""
-
 from pathlib import Path
 import yaml
 

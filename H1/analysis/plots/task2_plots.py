@@ -5,7 +5,6 @@ import matplotlib.pyplot as plt
 
 from common import figures_dir, results_dir
 
-
 def analyze(csv_path):
     # Load the standard simulation results
     data = pd.read_csv(csv_path)

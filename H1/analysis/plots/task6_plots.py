@@ -1,11 +1,3 @@
-"""Task 6: FFT-based velocity autocorrelation and comparison with task6.c.
-
-Inputs: results/task4/prod.xyz, results/task6/direct.csv,
-        results/task4/prod.csv (optional, for temperature comparison).
-Outputs: results/task6/{fft,spectrum}.csv and figures in analysis/figures/task6/.
-Requires: numpy, pandas, matplotlib.
-"""
-
 from pathlib import Path
 import argparse
 import warnings

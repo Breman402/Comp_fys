@@ -1,13 +1,3 @@
-"""Task 7: velocity spectrum and self-diffusion coefficient.
-
-Uses results/task6/spectrum.csv (from task6_plots.py) and results/task6/direct.csv.
-The self-diffusion coefficient is D_s = Phi_hat(0) / 6, with
-Phi_hat(w) = int Phi(t) exp(i w t) dt = 2 int_0^inf Phi(t) cos(w t) dt.
-It is compared with the Task 5 value from the slope of the liquid MSD.
-
-Outputs: figures in analysis/figures/task7/.
-"""
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
