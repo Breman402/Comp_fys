@@ -184,3 +184,9 @@ target_include_directories(E3_task2 PRIVATE
 
 target_link_libraries(E3_task1 PRIVATE GSL::gsl m)
 target_link_libraries(E3_task2 PRIVATE GSL::gsl m)
+
+# Maximum optimization for E3_task2
+target_compile_options(E3_task2 PRIVATE
+    -O3
+    -march=native
+)

@@ -1,10 +1,15 @@
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <gsl/gsl_rng.h>
 #include <gsl/gsl_randist.h>
 #include <math.h>
-// #include "attempt.h"
 
-#define PI 3.141592653589
+#define SILICA_PARTICLE_DENSITY_gcm3 2.65   // g/cm^3
+#define SILICA_PARTICLE_DIAMETER_um 2.79    // um
+#define BOLTZMANN_CONSTANT_SI 1.380649e-23  // J/K
+#define TRAP_FREQUENCY_kHz 3.1              // kHz
+#define TEMPERATURE_K 297.0                 // K
 
 
 typedef struct {
@@ -68,33 +73,88 @@ result_t BD3(double initial_position, double initial_velocity, double w0, double
     return result;
 }
 
+void run_sim(double w0, double dt, double tau, double kB, double mass, double T, gsl_rng *k, const char *filename) {
+    // Parameters
+    const double eta =  1.0 / tau;
+
+    const double equilibrium_time = 5.0; // how much to throw away at the start
+    const double simulation_time = 1000.0; // ms
+
+    const int equilibration_steps = (int)(equilibrium_time / tau);
+    const int simulation_steps = (int)(simulation_time / dt);
+
+    // Inital conditions
+    result_t state;
+    state.position = 0.0;
+    state.velocity = 0.0;
+
+    // eqilibrium phase
+    for (int i = 0; i < equilibration_steps; i++)
+    {
+        state = BD3(state.position, state.velocity, w0, dt, eta, kB, mass, T, k);
+    }
+
+    // save to csv file
+    FILE *file = fopen(filename, "w");
+    if (file == NULL) {
+        perror(filename);
+        exit(EXIT_FAILURE);
+    }
+
+    fprintf(file, "Time_ms,Position_um,Velocity_um_per_ms\n");
+
+    // Production phase
+    for (int i = 0; i < simulation_steps; i++)
+    {
+        double time = i * dt;
+
+        fprintf(file, "%.6f,%.6f,%.6f\n", time, state.position, state.velocity);
+
+        state = BD3(state.position, state.velocity, w0, dt, eta, kB, mass, T, k);
+    }
+
+    fclose(file);
+}
+
+
 int main(int argc, char* argv[])
 {
-    // Parameters
-    const double w0 = 2.0 * PI * 3.1; // rad/ms
-    const double dt = 0.001;           // ms
-    const double eta = 1.0 / 0.1;      // 1/ms
-    const double kB = 1.380649e-23 * (1e12 * 1e9) / 1e6; // um^2 ug/(ms^2 K)
-    const double mass = 2.65 * (4.0 / 3.0) * PI * pow(2.79 / 2.0, 3); // ug
-    const double T = 297.0;            // K
 
-    // Initialize GSL random number generator
+  // From task 1:
+  const double silica_density = (SILICA_PARTICLE_DENSITY_gcm3 * 1e6) / 1e12;  // g/cm^3 to ug/um^3
+  const double particle_volume = (4.0 / 3.0) * M_PI * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0);  // um^3
+  const double particle_mass = silica_density * particle_volume;  // ug
+  const double boltzmann_constant = BOLTZMANN_CONSTANT_SI * (1e12 * 1e9) / 1e6;
+  const double angular_frequency = 2.0 * M_PI * TRAP_FREQUENCY_kHz;
+  const double thermal_velocity = sqrt(boltzmann_constant * TEMPERATURE_K / particle_mass);
+
+    // Task 3:
+
+    // Initialise the random number generator.
     gsl_rng_env_setup();
-    gsl_rng *k = gsl_rng_alloc(gsl_rng_default);
+    gsl_rng *k = gsl_rng_alloc(gsl_rng_mt19937);
+    gsl_rng_set(k, 42);
 
-    // Initial conditions
-    double initial_position = 0.0;
-    double initial_velocity = 0.0;
+    // Relaxation times converted from us to ms.
+    const double tau_low = 147.3 / 1000.0;
+    const double tau_high = 48.5 / 1000.0;
 
-    // Perform one step of the BD3 algorithm
-    result_t result = BD3(initial_position, initial_velocity, w0, dt, eta, kB, mass, T, k);
+    // Low pressure, dt = 0.005 ms.
+    printf("Running simulation for low pressure, dt = 0.005 ms\n");
+    run_sim(angular_frequency, 0.005, tau_low, boltzmann_constant, particle_mass, 297.0, k, "task3_low_005.csv");
 
-    // Print the results
-    printf("New position: %.10f\n", result.position);
-    printf("New velocity: %.10f\n", result.velocity);
+    // Low pressure, dt = 0.001 ms.
+    printf("Running simulation for low pressure, dt = 0.001 ms\n");
+    run_sim(angular_frequency, 0.001, tau_low, boltzmann_constant, particle_mass, 297.0, k, "task3_low_001.csv");
 
-    // Free GSL random number generator
+    // High pressure, dt = 0.005 ms.
+    printf("Running simulation for high pressure, dt = 0.005 ms\n");
+    run_sim(angular_frequency, 0.005, tau_high, boltzmann_constant, particle_mass, 297.0, k, "task3_high_005.csv");
+
+    // High pressure, dt = 0.001 ms.
+    printf("Running simulation for high pressure, dt = 0.001 ms\n");
+    run_sim(angular_frequency, 0.001, tau_high, boltzmann_constant, particle_mass, 297.0, k, "task3_high_001.csv");
+
     gsl_rng_free(k);
-
-    return 0;
+        return 0;
 }
