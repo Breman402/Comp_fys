@@ -163,3 +163,24 @@ add_custom_command(TARGET H1 POST_BUILD
         "${CMAKE_CURRENT_SOURCE_DIR}/H1/data/nep.txt"
         "$<TARGET_FILE_DIR:H1>/nep.txt"
 )
+
+# E3 Code: ----------------------------------------------------
+
+add_executable(E3_task1
+    E3/src/task1.c
+)
+
+add_executable(E3_task2
+    E3/src/BD3.c
+)
+
+target_include_directories(E3_task1 PRIVATE
+    E3/include
+)
+
+target_include_directories(E3_task2 PRIVATE
+    E3/include
+)
+
+target_link_libraries(E3_task1 PRIVATE GSL::gsl m)
+target_link_libraries(E3_task2 PRIVATE GSL::gsl m)
