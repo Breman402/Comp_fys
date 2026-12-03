@@ -133,7 +133,7 @@ add_executable(H1
     H1/src/task1.c
     H1/src/task2.c
     H1/src/task3.c
-    H1/src/simulation_task3,4,5.c
+    H1/src/md_simulation.c
     H1/src/task4.c
     H1/src/task5.c
     H1/src/task6.c
@@ -160,6 +160,6 @@ target_compile_options(H1 PRIVATE
 
 add_custom_command(TARGET H1 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/H1/nep.txt"
+        "${CMAKE_CURRENT_SOURCE_DIR}/H1/data/nep.txt"
         "$<TARGET_FILE_DIR:H1>/nep.txt"
 )
