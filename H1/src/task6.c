@@ -5,14 +5,6 @@
 #include "md_simulation.h"
 #include "tasks.h"
 
-
-// Time between saved XYZ frames.
-#define TRAJECTORY_DT_PS (MD_TIMESTEP_PS * TRAJECTORY_STRIDE)
-
-// Use the same settings for the direct and FFT algorithms.
-#define CHUNK_SIZE TASK6_CHUNK_SIZE
-#define MAX_LAG TASK6_MAX_LAG
-
 // Read the velocities of all atoms in one XYZ frame.
 // Returns 1 for a complete frame, 0 at EOF and -1 on error.
 static int read_xyz_velocity_frame(FILE* file, double* velocities) {
@@ -57,9 +49,9 @@ static int read_xyz_velocity_frame(FILE* file, double* velocities) {
 static void calculate_vacf_chunk(const double* velocities, double* vacf) {
   const size_t frame_size = (size_t)N_ATOMS * 3;
 
-  for (size_t lag = 0; lag <= MAX_LAG; lag++) {
+  for (size_t lag = 0; lag <= TASK6_MAX_LAG; lag++) {
     double sum = 0.0;
-    size_t num_origins = CHUNK_SIZE - lag;
+    size_t num_origins = TASK6_CHUNK_SIZE - lag;
 
     // Use every available starting time within this chunk.
     for (size_t origin = 0; origin < num_origins; origin++) {
@@ -93,7 +85,7 @@ int task6(void) {
   size_t num_chunks = 0;
   size_t frames_in_chunk = 0;
 
-  if (MAX_LAG >= CHUNK_SIZE) {
+  if (TASK6_MAX_LAG >= TASK6_CHUNK_SIZE) {
     fprintf(stderr, "MAX_LAG must be smaller than CHUNK_SIZE\n");
     goto cleanup;
   }
@@ -105,8 +97,8 @@ int task6(void) {
   }
 
   // Only one chunk needs to be stored in memory at a time.
-  velocities = malloc(CHUNK_SIZE * frame_size * sizeof(double));
-  vacf = calloc(MAX_LAG + 1, sizeof(double));
+  velocities = malloc(TASK6_CHUNK_SIZE * frame_size * sizeof(double));
+  vacf = calloc(TASK6_MAX_LAG + 1, sizeof(double));
 
   if (velocities == NULL || vacf == NULL) {
     fprintf(stderr, "Memory allocation failed\n");
@@ -123,14 +115,14 @@ int task6(void) {
     }
     if (result < 0) {
       fprintf(stderr, "Invalid XYZ frame %zu in %s\n",
-              num_chunks * (size_t)CHUNK_SIZE + frames_in_chunk,
+              num_chunks * (size_t)TASK6_CHUNK_SIZE + frames_in_chunk,
               input_name);
       goto cleanup;
     }
 
     frames_in_chunk++;
 
-    if (frames_in_chunk == CHUNK_SIZE) {
+    if (frames_in_chunk == TASK6_CHUNK_SIZE) {
       calculate_vacf_chunk(velocities, vacf);
       num_chunks++;
       frames_in_chunk = 0;
@@ -157,10 +149,10 @@ int task6(void) {
   fprintf(output, "time_ps,vacf_A2_ps2,num_origins\n");
 
   // Average the correlation functions obtained from each chunk.
-  for (size_t lag = 0; lag <= MAX_LAG; lag++) {
+  for (size_t lag = 0; lag <= TASK6_MAX_LAG; lag++) {
     double time = lag * TRAJECTORY_DT_PS;
     double correlation = vacf[lag] / num_chunks;
-    size_t num_origins = num_chunks * (CHUNK_SIZE - lag);
+    size_t num_origins = num_chunks * (TASK6_CHUNK_SIZE - lag);
 
     fprintf(output, "%.8f,%.12g,%zu\n",
             time, correlation, num_origins);

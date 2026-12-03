@@ -18,6 +18,38 @@ static int make_results_dirs(void) {
   return 0;
 }
 
+// Save configs to be used in python analyis scripts
+static int save_config(void) {
+  const char* path = RESULTS_DIR "/config.yaml";
+  FILE* file = fopen(path, "w");
+  if (file == NULL) {
+    perror(path);
+    return 1;
+  }
+
+  fprintf(file, "N_ATOMS: %d\n", N_ATOMS);
+  fprintf(file, "KB_EV_PER_K: %#.17g\n", (double)KB_EV_PER_K);
+  fprintf(file, "AL_MASS: %#.17g\n", (double)AL_MASS);
+  fprintf(file, "PRESSURE_BAR: %#.17g\n", (double)PRESSURE_BAR);
+  fprintf(file, "SOLID_TEMPERATURE_K: %#.17g\n", (double)SOLID_TEMPERATURE_K);
+  fprintf(file, "LIQUID_TEMPERATURE_K: %#.17g\n", (double)LIQUID_TEMPERATURE_K);
+  fprintf(file, "TRAJECTORY_DT_PS: %#.17g\n", (double)TRAJECTORY_DT_PS);
+  fprintf(file, "TASK6_CHUNK_SIZE: %u\n", TASK6_CHUNK_SIZE);
+  fprintf(file, "TASK6_MAX_LAG: %u\n", TASK6_MAX_LAG);
+
+  if (ferror(file)) {
+    fprintf(stderr, "Error writing %s\n", path);
+    fclose(file);
+    return 1;
+  }
+  if (fclose(file) != 0) {
+    perror(path);
+    return 1;
+  }
+  return 0;
+}
+
+
 // Which tasks run, and with what parameters, is set in config.h.
 int run(int argc, char* argv[]) {
   if (make_results_dirs() != 0) return 1;
@@ -73,5 +105,5 @@ int run(int argc, char* argv[]) {
     }
   }
 
-  return 0;
+  return save_config();
 }

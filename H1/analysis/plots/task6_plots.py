@@ -14,17 +14,17 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import CONFIG, figures_dir, results_dir
+from common import figures_dir, load_config, results_dir
 
-# All values come from include/config.h.
-N_ATOMS = 4 * int(CONFIG["N_CELLS"]) ** 3
-TRAJECTORY_DT_PS = CONFIG["MD_TIMESTEP_PS"] * CONFIG["TRAJECTORY_STRIDE"]
+CONFIG = load_config()
+N_ATOMS = int(CONFIG["N_ATOMS"])
+TRAJECTORY_DT_PS = CONFIG["TRAJECTORY_DT_PS"]
 CHUNK_SIZE = int(CONFIG["TASK6_CHUNK_SIZE"])
 MAX_LAG = int(CONFIG["TASK6_MAX_LAG"])
 ZOOM_TIME_PS = 0.5
 
 KB = CONFIG["KB_EV_PER_K"]  # eV/K
-AL_MASS = CONFIG["AL_MASS_AMU"] / CONFIG["AU_FACTOR"]  # eV ps^2 / Angstrom^2
+AL_MASS = CONFIG["AL_MASS"]  # eV ps^2 / Angstrom^2
 
 XYZ_FILE = results_dir("task4") / "prod.xyz"
 DIRECT_FILE = results_dir("task6") / "direct.csv"

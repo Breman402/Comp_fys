@@ -2,7 +2,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import CONFIG, figures_dir, results_dir
+from common import figures_dir, load_config, results_dir
+
+CONFIG = load_config()
 
 RESULTS = results_dir("task4")
 OUTPUT_DIR = figures_dir("task4")

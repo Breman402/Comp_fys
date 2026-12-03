@@ -4,13 +4,6 @@
 #include "md_simulation.h"
 #include "tasks.h"
 
-// Time between saved XYZ frames.
-#define TRAJECTORY_DT_PS (MD_TIMESTEP_PS * TRAJECTORY_STRIDE)
-
-// Use every few frames for lag times and time origins to reduce the cost of the direct algorithm.
-#define LAG_STRIDE TASK5_LAG_STRIDE
-#define ORIGIN_STRIDE TASK5_ORIGIN_STRIDE
-
 static double* read_xyz_positions(const char* filename, size_t* num_frames) {
   FILE* file = fopen(filename, "r");
   if (!file) {
@@ -103,12 +96,12 @@ static int calculate_msd(const char* trajectory_file, const char* output_file) {
   // each lag still has plenty of available starting times.
   size_t max_lag = (num_frames - 1) / 2;
 
-  for (size_t lag = 0; lag <= max_lag; lag += LAG_STRIDE) {
+  for (size_t lag = 0; lag <= max_lag; lag += TASK5_LAG_STRIDE) {
     double sum_squared_displacements = 0.0;
     size_t num_origins = 0;
 
     for (size_t origin = 0; origin + lag < num_frames;
-         origin += ORIGIN_STRIDE) {
+         origin += TASK5_ORIGIN_STRIDE) {
       size_t a = origin * (size_t)N_ATOMS * 3;
       size_t b = (origin + lag) * (size_t)N_ATOMS * 3;
 

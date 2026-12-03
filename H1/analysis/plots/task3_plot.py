@@ -1,7 +1,9 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import CONFIG, figures_dir, results_dir
+from common import figures_dir, load_config, results_dir
+
+CONFIG = load_config()
 
 
 def analyze(filename, output_dir, equilibration):
