@@ -1,11 +1,5 @@
 #pragma once
 
-/*
- * Single place for all H1 parameters.
- *
- * Times are in ps, lengths in Å, temperatures in K, pressures in bar.
- */
-
 // Which tasks to run (1 = run, 0 = skip)
 #define RUN_TASK_1 1
 #define RUN_TASK_2 1
