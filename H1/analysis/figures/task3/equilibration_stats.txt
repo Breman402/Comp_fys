@@ -1,8 +1,0 @@
-Equilibration data (last 2 ps)
-Average lattice parameter: 4.106910 Å
-Lattice parameter standard deviation: 0.000514 Å
-Final lattice parameter: 4.107648 Å
-Average temperature: 762.0686 K
-Average pressure: 2407.6702 bar
-Temperature standard deviation: 25.6651 K
-Pressure standard deviation: 1546.3047 bar

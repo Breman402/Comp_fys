@@ -48,55 +48,35 @@ def analyze(filename, output_dir, equilibration):
         fig.savefig(output_dir / "particle_positions.pdf")
         plt.close(fig)
 
-    # Calculate statistics
-    results = []
+        # Save statistics for the production run
+        results = []
+        
+        A_lat = df["lattice_parameter"].iloc[0]
 
-    if equilibration:
-        results.append("Equilibration data (last 2 ps)")
+        T_avg = df["temperature"].mean()
+        P_avg = df["pressure_bar"].mean()
 
-        data = df[df["time"] >= df["time"].max() - 2.0]
-
-        a_avg = data["lattice_parameter"].mean()
-        a_std = data["lattice_parameter"].std()
-        a_final = df["lattice_parameter"].iloc[-1]
+        T_std = df["temperature"].std()
+        P_std = df["pressure_bar"].std()
 
         results.extend([
-            f"Average lattice parameter: {a_avg:.6f} Å",
-            f"Lattice parameter standard deviation: {a_std:.6f} Å",
-            f"Final lattice parameter: {a_final:.6f} Å"
+            f"Lattice parameter: {A_lat:.6f} Å",
+            f"Average temperature: {T_avg:.4f} K",
+            f"Average pressure: {P_avg:.4f} bar",
+            f"Temperature standard deviation: {T_std:.4f} K",
+            f"Pressure standard deviation: {P_std:.4f} bar"
         ])
 
-    else:
-        results.append("Constant energy and volume data")
+        # Print and save statistics
+        result_text = "\n".join(results)
 
-        data = df
-        a = data["lattice_parameter"].iloc[0]
+        print(result_text)
+        print()
 
-        results.append(f"Lattice parameter: {a:.6f} Å")
-
-    T_avg = data["temperature"].mean()
-    P_avg = data["pressure_bar"].mean()
-
-    T_std = data["temperature"].std()
-    P_std = data["pressure_bar"].std()
-
-    results.extend([
-        f"Average temperature: {T_avg:.4f} K",
-        f"Average pressure: {P_avg:.4f} bar",
-        f"Temperature standard deviation: {T_std:.4f} K",
-        f"Pressure standard deviation: {P_std:.4f} bar"
-    ])
-
-    # Print and save statistics
-    result_text = "\n".join(results)
-
-    print(result_text)
-    print()
-
-    (output_dir / f"{name}_stats.txt").write_text(
-        result_text + "\n",
-        encoding="utf-8"
-    )
+        (output_dir / f"production_stats.txt").write_text(
+            result_text + "\n",
+            encoding="utf-8"
+        )
 
 
 def main():
