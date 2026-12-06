@@ -86,7 +86,7 @@ int task6(void) {
   size_t frames_in_chunk = 0;
 
   if (TASK6_MAX_LAG >= TASK6_CHUNK_SIZE) {
-    fprintf(stderr, "MAX_LAG must be smaller than CHUNK_SIZE\n");
+    fprintf(stderr, "TASK6_MAX_LAG must be smaller than TASK6_CHUNK_SIZE\n");
     goto cleanup;
   }
 
