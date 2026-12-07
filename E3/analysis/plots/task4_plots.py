@@ -33,10 +33,6 @@ ETA_HIGH = 1.0 / TAU_HIGH
 # Number of segments used when averaging power spectra.
 NUM_SEGMENTS = 100
 
-# Maximum frequency to plot (kHz).
-MAX_FREQUENCY = 10.0
-
-
 def load_velocity(filename):
     # Load the complete velocity trajectory from CSV.
     data = np.genfromtxt(
@@ -64,6 +60,8 @@ def power_spectrum(velocity, dt):
     return frequency, power
 
 
+# The analytical power spectrum is the theoretical power spectrum with an infinite trajectory, 
+# which the discretized/numerical power spectrum should converge to with long trajectories.
 def analytical_spectrum(frequency, eta):
     # Convert ordinary frequency to angular frequency.
     omega = 2.0 * np.pi * frequency
@@ -103,35 +101,38 @@ def averaged_power_spectrum(velocity, dt, num_segments):
 
 
 def plot_spectra(velocity_high, velocity_low,
-                 num_segments, output_filename):
-
-    # Create one subplot for each pressure case.
-    fig, ax = plt.subplots(
-        1, 2,
-        figsize=(12, 5),
-        sharey=True
-    )
+                 num_segments, output_filename, strides):
 
     cases = [
         (velocity_high, ETA_HIGH, "High pressure (99.8 kPa)"),
         (velocity_low, ETA_LOW, "Low pressure (2.75 kPa)")
     ]
 
-    # Frequency grid for the analytical solution.
-    analytical_frequency = np.linspace(
-        0.0, MAX_FREQUENCY, 2000
+    # One row per sampling interval and one column per pressure.
+    fig, ax = plt.subplots(
+        len(strides), len(cases),
+        figsize=(12, 4 * len(strides)),
+        sharey=True,
+        squeeze=False
     )
+   
+    for row, stride in enumerate(strides):
 
-    for axis, (velocity, eta, title) in zip(ax, cases):
+        # Calculate the sampling interval and Nyquist frequency.
+        sampling_dt = stride * DT
+        nyquist_frequency = 1.0 / (2.0 * sampling_dt)
 
-        # Perform the calculation for both sampling intervals.
-        for stride in [50, 25]:
+        # Frequency grid for the analytical solution.
+        analytical_frequency = np.linspace(
+            0.0, nyquist_frequency, 2000
+        )
+
+        for col, (velocity, eta, title) in enumerate(cases):
+
+            axis = ax[row, col]
 
             # Downsample the original velocity trajectory.
             sampled_velocity = velocity[::stride]
-
-            # Calculate the new sampling interval.
-            sampling_dt = stride * DT
 
             # Calculate either a single power spectrum or the
             # average of multiple power spectra.
@@ -147,55 +148,44 @@ def plot_spectra(velocity_high, velocity_low,
                     num_segments
                 )
 
-            # Only plot frequencies between 0 and 10 kHz.
-            mask = (
-                (frequency > 0.0)
-                & (frequency < MAX_FREQUENCY)
-            )
-
             # Plot the numerical power spectrum.
             axis.plot(
-                frequency[mask],
-                power[mask],
+                frequency,
+                power,
                 linewidth=0.8,
                 alpha=0.7,
                 label=rf"$\Delta\tau = {sampling_dt}$ ms"
             )
 
-        # Calculate the analytical power spectrum.
-        analytical_power = analytical_spectrum(
-            analytical_frequency,
-            eta
+            # Calculate the analytical power spectrum.
+            analytical_power = analytical_spectrum(
+                analytical_frequency,
+                eta
+            )
+
+            # Plot the analytical solution.
+            axis.plot(
+                analytical_frequency,
+                analytical_power,
+                color="black",
+                linewidth=2,
+                linestyle="--",
+                label="Analytical"
+            )
+
+            # Configure the subplot.
+            axis.set_title(
+                title + "\n" +
+                rf"$\Delta\tau = {sampling_dt}$ ms")
+            axis.set_xlabel("Frequency (kHz)")
+            axis.set_xlim(0, nyquist_frequency)
+            axis.grid(True, alpha=0.25)
+            axis.legend()
+
+        # Shared y-axis label for each row.
+        ax[row, 0].set_ylabel(
+            r"$P_v(f)$ ($\mu$m$^2$/ms)"
         )
-
-        # Plot the analytical solution.
-        axis.plot(
-            analytical_frequency,
-            analytical_power,
-            color="black",
-            linewidth=2,
-            linestyle="--",
-            label="Analytical"
-        )
-
-        # Configure the subplot.
-        axis.set_title(title)
-        axis.set_xlabel("Frequency (kHz)")
-        axis.set_xlim(0, MAX_FREQUENCY)
-        axis.grid(True, alpha=0.25)
-        axis.legend()
-
-    # Set the y-axis limits AFTER plotting both pressure cases.
-    # This prevents the low-pressure resonance peak from being
-    # clipped when using shared y-axes.
-    for axis in ax:
-        axis.autoscale(enable=True, axis="y")
-        axis.set_ylim(bottom=0)
-
-    # Shared y-axis label.
-    ax[0].set_ylabel(
-        r"$P_v(f)$ ($\mu$m$^2$/ms)"
-    )
 
     # Figure title.
     fig.suptitle(
@@ -223,7 +213,8 @@ plot_spectra(
     velocity_high,
     velocity_low,
     1,
-    "task4_single_fft.pdf"
+    "task4_single_fft.pdf",
+    [50, 25]
 )
 
 # Calculate the spectra by averaging multiple segments.
@@ -231,7 +222,8 @@ plot_spectra(
     velocity_high,
     velocity_low,
     NUM_SEGMENTS,
-    "task4_averaged_fft.pdf"
+    "task4_averaged_fft.pdf",
+    [50, 25]
 )
 
 # Display the figures.
