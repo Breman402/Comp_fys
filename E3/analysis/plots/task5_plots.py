@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Directory paths.
 ANALYSIS_DIR = Path(__file__).resolve().parents[1]
-BUILD_DIR = ANALYSIS_DIR.parents[1] / "build"
+BUILD_DIR = ANALYSIS_DIR.parent / "build"
 FIGURES_DIR = ANALYSIS_DIR / "figures"
 
 # Simulation timestep (ms).

@@ -77,10 +77,10 @@ void run_sim(double w0, double dt, double tau, double kB, double mass, double T,
     // Parameters
     const double eta =  1.0 / tau;
 
-    const double equilibrium_time = 5.0; // how much to throw away at the start
+    const double equilibrium_time = 5.0 * tau; // several relaxation times; ms
     const double simulation_time = 1000.0; // ms
 
-    const int equilibration_steps = (int)(equilibrium_time / tau);
+    const int equilibration_steps = (int)ceil(equilibrium_time / dt);
     const int simulation_steps = (int)(simulation_time / dt);
 
     // Inital conditions
@@ -88,13 +88,14 @@ void run_sim(double w0, double dt, double tau, double kB, double mass, double T,
     state.position = 0.0;
     state.velocity = 0.0;
 
-    // eqilibrium phase
+    // Equilibrium phase
     for (int i = 0; i < equilibration_steps; i++)
-    {
+    {   
+        // State is not saved during equilibration
         state = BD3(state.position, state.velocity, w0, dt, eta, kB, mass, T, k);
     }
 
-    // save to csv file
+    // Open or create csv file
     FILE *file = fopen(filename, "w");
     if (file == NULL) {
         perror(filename);
@@ -108,6 +109,7 @@ void run_sim(double w0, double dt, double tau, double kB, double mass, double T,
     {
         double time = i * dt;
 
+        // State is saved during the production phase (to simulation_time - dt)
         fprintf(file, "%.6f,%.6f,%.6f\n", time, state.position, state.velocity);
 
         state = BD3(state.position, state.velocity, w0, dt, eta, kB, mass, T, k);
@@ -117,16 +119,15 @@ void run_sim(double w0, double dt, double tau, double kB, double mass, double T,
 }
 
 
-int main(int argc, char* argv[])
+int main(void)
 {
-
-  // From task 1:
-  const double silica_density = (SILICA_PARTICLE_DENSITY_gcm3 * 1e6) / 1e12;  // g/cm^3 to ug/um^3
-  const double particle_volume = (4.0 / 3.0) * M_PI * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0);  // um^3
-  const double particle_mass = silica_density * particle_volume;  // ug
-  const double boltzmann_constant = BOLTZMANN_CONSTANT_SI * (1e12 * 1e9) / 1e6;
-  const double angular_frequency = 2.0 * M_PI * TRAP_FREQUENCY_kHz;
-  const double thermal_velocity = sqrt(boltzmann_constant * TEMPERATURE_K / particle_mass);
+    // From task 1:
+    const double silica_density = (SILICA_PARTICLE_DENSITY_gcm3 * 1e6) / 1e12;  // g/cm^3 to ug/um^3
+    const double particle_volume = (4.0 / 3.0) * M_PI * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0) * (SILICA_PARTICLE_DIAMETER_um / 2.0);  // um^3
+    const double particle_mass = silica_density * particle_volume;  // ug
+    const double boltzmann_constant = BOLTZMANN_CONSTANT_SI * (1e12 * 1e9) / 1e6;
+    const double angular_frequency = 2.0 * M_PI * TRAP_FREQUENCY_kHz;
+    // const double thermal_velocity = sqrt(boltzmann_constant * TEMPERATURE_K / particle_mass);
 
     // Task 3:
 

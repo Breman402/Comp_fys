@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Path to the build directory containing the CSV files.
 ANALYSIS_DIR = Path(__file__).resolve().parents[1]
-BUILD_DIR = ANALYSIS_DIR.parents[1] / "build"
+BUILD_DIR = ANALYSIS_DIR.parent / "build"
 FIGURES_DIR = ANALYSIS_DIR / "figures"
 
 # Time interval to plot (ms).
