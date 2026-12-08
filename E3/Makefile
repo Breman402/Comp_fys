@@ -15,6 +15,7 @@ run: build/BD3
 
 plots: 
 	@for script in analysis/plots/*.py; do \
+		[ "$$script" = "analysis/plots/common.py" ] && continue; \
 		echo "Running $$script"; \
 		MPLBACKEND=Agg python "$$script" || exit $$?; \
 	done

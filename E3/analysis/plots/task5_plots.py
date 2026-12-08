@@ -1,88 +1,19 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 
-# Directory paths.
-ANALYSIS_DIR = Path(__file__).resolve().parents[1]
-BUILD_DIR = ANALYSIS_DIR.parent / "build"
-FIGURES_DIR = ANALYSIS_DIR / "figures"
-
-# Simulation timestep (ms).
-DT = 0.001
-
-# Physical constants.
-KB = 1.380649e-8
-TEMPERATURE = 297.0
-
-DENSITY = 2.65e-6
-DIAMETER = 2.79
-VOLUME = (4.0 / 3.0) * np.pi * (DIAMETER / 2.0)**3
-MASS = DENSITY * VOLUME
-
-# Angular frequency of the optical trap (rad/ms).
-W0 = 2.0 * np.pi * 3.1
-
-# Relaxation times (ms).
-TAU_LOW = 0.1473
-TAU_HIGH = 0.0485
-
-# Friction coefficients (1/ms).
-ETA_LOW = 1.0 / TAU_LOW
-ETA_HIGH = 1.0 / TAU_HIGH
-
-# Maximum time lag (ms).
-MAX_LAG_TIME = 1.0
-
-
-def load_velocity(filename):
-    # Load the complete velocity trajectory.
-    data = np.genfromtxt(
-        BUILD_DIR / filename,
-        delimiter=",",
-        names=True
-    )
-
-    return data["Velocity_um_per_ms"]
-
-
-def direct_vacf(velocity, dt, max_lag_time):
-    # Total number of velocity values.
-    M = len(velocity)
-
-    # Maximum time-lag index. (l = t / delta_tau)
-    max_lag = min(int(round(max_lag_time / dt)), M - 1)
-
-    # Allocate an array for the autocorrelation function. (C(0), C(1), ..., C(max_lag))
-    vacf = np.zeros(max_lag + 1)
-
-    # Calculate the corresponding time lags. (t = l * delta_tau)
-    time = np.arange(max_lag + 1) * dt
-
-    # Calculate the VACF using the direct approach.
-    for lag in range(max_lag + 1):
-
-        # Multiply velocities separated by the current time lag
-        # and average over all valid starting times. (Eq. 74 in Wahnström's MD notes)
-        vacf[lag] = np.mean(
-            velocity[:M - lag] * velocity[lag:]
-        )
-
-    return time, vacf
-
-
-def analytical_vacf(time, eta):
-    # Angular frequency of the damped harmonic oscillator.
-    # 1 / (2*tau_p)^2 =
-    # 1 / tau_p^2 / 4 = 
-    #    eta^2 / 4
-    w1 = np.sqrt(W0**2 - eta**2 / 4.0)
-
-    # Eq. 2 in Li et al.
-    return np.exp(-eta * time / 2.0) * (
-        np.cos(w1 * time)
-        - (eta / (2.0 * w1)) * np.sin(w1 * time)
-    )
-
+from common import (
+    FIGURES_DIR,
+    DT,
+    ETA_HIGH,
+    ETA_LOW,
+    MAX_LAG_TIME,
+    KB,
+    TEMPERATURE,
+    MASS,
+    load_data,
+    direct_vacf,
+    analytical_vacf
+)
 
 def plot_vacf(time_high, vacf_high, time_low, vacf_low):
 
@@ -176,8 +107,8 @@ def plot_vacf(time_high, vacf_high, time_low, vacf_low):
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 # Load the trajectories from Task 3.
-velocity_high = load_velocity("task3_high_001.csv")
-velocity_low = load_velocity("task3_low_001.csv")
+_, _, velocity_high = load_data("task3_high_001.csv")
+_, _, velocity_low = load_data("task3_low_001.csv")
 
 # Calculate the VACF for high pressure.
 print("Calculating VACF for high pressure...")
