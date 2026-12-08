@@ -47,24 +47,24 @@ def load_velocity(filename):
 
 def direct_vacf(velocity, dt, max_lag_time):
     # Total number of velocity values.
-    N = len(velocity)
+    M = len(velocity)
 
-    # Maximum time-lag index.
-    max_lag = min(int(round(max_lag_time / dt)), N - 1)
+    # Maximum time-lag index. (l = t / delta_tau)
+    max_lag = min(int(round(max_lag_time / dt)), M - 1)
 
-    # Allocate an array for the autocorrelation function.
+    # Allocate an array for the autocorrelation function. (C(0), C(1), ..., C(max_lag))
     vacf = np.zeros(max_lag + 1)
 
-    # Calculate the corresponding time lags.
+    # Calculate the corresponding time lags. (t = l * delta_tau)
     time = np.arange(max_lag + 1) * dt
 
     # Calculate the VACF using the direct approach.
     for lag in range(max_lag + 1):
 
         # Multiply velocities separated by the current time lag
-        # and average over all valid starting times.
+        # and average over all valid starting times. (Eq. 74 in Wahnström's MD notes)
         vacf[lag] = np.mean(
-            velocity[:N - lag] * velocity[lag:]
+            velocity[:M - lag] * velocity[lag:]
         )
 
     return time, vacf
@@ -72,9 +72,12 @@ def direct_vacf(velocity, dt, max_lag_time):
 
 def analytical_vacf(time, eta):
     # Angular frequency of the damped harmonic oscillator.
+    # 1 / (2*tau_p)^2 =
+    # 1 / tau_p^2 / 4 = 
+    #    eta^2 / 4
     w1 = np.sqrt(W0**2 - eta**2 / 4.0)
 
-    # Equation (2) in Li et al.
+    # Eq. 2 in Li et al.
     return np.exp(-eta * time / 2.0) * (
         np.cos(w1 * time)
         - (eta / (2.0 * w1)) * np.sin(w1 * time)
