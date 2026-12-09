@@ -42,8 +42,68 @@ void write_reference_curves_csv(const char* filename, double r_max, int num_poin
   }
 }
 
-void task1() {
-  // Comparison result
+static void write_acceptance_csv(const char* filename, double alpha,
+                                 double delta_start, double delta_step,
+                                 int num_delta_values, int num_steps,
+                                 gsl_rng* rng) {
+  if (num_delta_values < 1 || num_steps < 1 ||
+      delta_start <= 0.0 || delta_step <= 0.0) {
+    fprintf(stderr, "Invalid parameters for the delta sweep.\n");
+    return;
+  }
+
+  FILE* file = fopen(filename, "w");
+  if (file == NULL) {
+    perror(filename);
+    return;
+  }
+
+  fputs("delta,total_steps,accepted_steps,acceptance_percent\n", file);
+
+  for (int i = 0; i < num_delta_values && !ferror(file); i++) {
+    double delta = delta_start + i * delta_step;
+    int accepted_steps = 0;
+
+    // Start each delta from the same electron positions.
+    double positions[ATOM_ELECTRONS][3] = {
+        {1.0, 0.0, 0.0},
+        {-1.0, 0.0, 0.0}};
+
+    for (int step = 0; step < num_steps; step++) {
+      if (metropolis_step(positions, alpha, delta, rng)) {
+        accepted_steps++;
+      }
+    }
+
+    double acceptance_percent = 100.0 * accepted_steps / num_steps;
+    double row[] = {delta, num_steps, accepted_steps, acceptance_percent};
+    write_csv_row(file, row, 4);
+  }
+
+  int write_failed = ferror(file);
+  if (fclose(file) != 0 || write_failed) {
+    fprintf(stderr, "Could not finish writing %s\n", filename);
+  }
+}
+
+void task1(void) {
   write_reference_curves_csv("H2reference_curvesZ2.0.csv", 5.0, 501, 2.0);
   write_reference_curves_csv("H2reference_curvesZ27.csv", 5.0, 501, 27.0 / 16.0);
+
+  const double alpha = 0.1;
+  const double delta_start = 0.1;
+  const double delta_step = 0.1;    // Increase delta by this much each run
+  const int num_delta_values = 35;  // Test 0.1, 0.2, ..., 1.5
+  const int num_steps = 10000;      // Metropolis attempts per delta
+
+  gsl_rng* rng = gsl_rng_alloc(gsl_rng_default);
+  if (rng == NULL) {
+    fprintf(stderr, "Could not allocate the random number generator.\n");
+    return;
+  }
+
+  write_acceptance_csv("H2_task1_acceptance.csv", alpha, delta_start,
+                       delta_step, num_delta_values, num_steps, rng);
+
+  gsl_rng_free(rng);
 }
