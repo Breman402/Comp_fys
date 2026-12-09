@@ -190,3 +190,17 @@ target_compile_options(E3_task2 PRIVATE
     -O3
     -march=native
 )
+
+# H2 Code: ----------------------------------------------------
+
+add_executable(H2
+    H2/src/main.c
+    H2/src/run.c
+    H2/src/tools.c
+)
+
+target_include_directories(H2 PRIVATE
+    H2/include
+)
+
+target_link_libraries(H2 PRIVATE GSL::gsl m)
