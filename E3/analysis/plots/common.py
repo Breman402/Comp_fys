@@ -162,27 +162,26 @@ def analytical_vacf(time, eta):
 
 
 def power_spectrum_from_vacf(vacf, dt):
-    # Calculate the power spectrum using the
-    # Wiener-Khinchin theorem.
-
-    # Apply trapezoidal integration weights.
-    weighted_vacf = vacf.copy()
-    weighted_vacf[0] *= 0.5
-    weighted_vacf[-1] *= 0.5
-
     # Zero-padding provides a denser frequency grid.
     # It does not improve the actual frequency resolution.
-    nfft = max(4096, len(weighted_vacf))
+    N = max(4096, len(vacf))
 
     # Fourier transform of the autocorrelation function.
-    fft_vacf = np.fft.rfft(weighted_vacf, n=nfft)
+    fft_vacf = np.fft.rfft(vacf, n=N)
 
-    # Calculate the power spectrum.
-    # Factor 2 accounts for the negative time lags.
-    power = 2.0 * dt * np.real(fft_vacf)
+    # Calculate the power spectrum using the Wiener-Khinchin theorem.
+    # Discretizing and using symmetry ( C_l = C_{-l}):
+    #   P(omega) ≈ dt * [C_0 + 2 * sum_{l=1}^{L} C_l * cos(omega * l * dt)].
+    # Real part of the FFT:
+    #   Re[FFT(C)] = sum_{l=0}^{L} C_l * cos(omega * l * dt),
+    # and because cos(0) = 1:
+    #   Re[FFT(C)] = C_0 + sum_{l=1}^{L} C_l * cos(omega * l * dt).
+    # Multiplying by 2 and subtracting C_0 to avoid
+    # double-counting the zero-lag contribution gives:
+    power = dt * (2.0 * np.real(fft_vacf) - vacf[0])
 
     # Corresponding frequencies (kHz).
-    frequency = np.fft.rfftfreq(nfft, d=dt)
+    frequency = np.fft.rfftfreq(N, d=dt)
 
     return frequency, power
 
