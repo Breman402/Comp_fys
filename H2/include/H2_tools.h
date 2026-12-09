@@ -1,0 +1,10 @@
+#pragma once
+
+#include <gsl/gsl_rng.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stdio.h>
+
+#include "H2_config.h"
+
+bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha, const double delta, gsl_rng* rng);
