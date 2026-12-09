@@ -3,15 +3,8 @@
 #include "H2_tools.h"
 
 double* get_random_coordinate(double positions[ATOM_ELECTRONS][3], gsl_rng* rng) {
-  // Return one of the ATOM_ELECTRONS*3 coordinates randomly selected from the positions array
-
-  static double coordinate[3];
-  int index = gsl_rng_uniform_int(rng, ATOM_ELECTRONS);
-  coordinate[0] = positions[index][0];
-  coordinate[1] = positions[index][1];
-  coordinate[2] = positions[index][2];
-
-  return coordinate;
+  int electron = gsl_rng_uniform_int(rng, ATOM_ELECTRONS);
+  return positions[electron];
 }
 
 double* get_random_displacement(const double delta, gsl_rng* rng) {
