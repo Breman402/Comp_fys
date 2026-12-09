@@ -86,6 +86,44 @@ static void write_acceptance_csv(const char* filename, double alpha,
   }
 }
 
+static void write_samples_csv(const char* filename, double alpha, double delta,
+                              int num_equilibration_steps, int num_samples,
+                              gsl_rng* rng) {
+  FILE* file = fopen(filename, "w");
+  if (file == NULL) {
+    perror(filename);
+    return;
+  }
+
+  double positions[ATOM_ELECTRONS][3] = {
+      {1.0, 0.0, 0.0},
+      {-1.0, 0.0, 0.0}};
+
+  // Let the chain move away from its starting configuration.
+  for (int step = 0; step < num_equilibration_steps; step++) {
+    metropolis_step(positions, alpha, delta, rng);
+  }
+
+  fputs("r1_bohr,r2_bohr,cos_theta\n", file);
+
+  for (int step = 0; step < num_samples && !ferror(file); step++) {
+    metropolis_step(positions, alpha, delta, rng);
+
+    // hypot is hypotenuse, which computes sqrt(x^2 + y^2)
+    double r1 = hypot(hypot(positions[0][0], positions[0][1]), positions[0][2]);
+    double r2 = hypot(hypot(positions[1][0], positions[1][1]), positions[1][2]);
+    double cos_theta = electron_angle_cosine(positions);
+
+    double row[] = {r1, r2, cos_theta};
+    write_csv_row(file, row, 3);
+  }
+
+  int write_failed = ferror(file);
+  if (fclose(file) != 0 || write_failed) {
+    fprintf(stderr, "Could not finish writing %s\n", filename);
+  }
+}
+
 void task1(void) {
   write_reference_curves_csv("H2reference_curvesZ2.0.csv", 5.0, 501, 2.0);
   write_reference_curves_csv("H2reference_curvesZ27.csv", 5.0, 501, 27.0 / 16.0);
@@ -104,6 +142,15 @@ void task1(void) {
 
   write_acceptance_csv("H2_task1_acceptance.csv", alpha, delta_start,
                        delta_step, num_delta_values, num_steps, rng);
+
+  // After looking at the results delta = 0.7 seems to be the best choice.
+  const double best_delta = 0.7;
+
+  const int num_equilibration_steps = 10000;
+  const int num_samples = 500000;
+
+  write_samples_csv("H2_task1_samples.csv", alpha, best_delta,
+                    num_equilibration_steps, num_samples, rng);
 
   gsl_rng_free(rng);
 }

@@ -9,3 +9,5 @@
 #include "H2_config.h"
 
 bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha, const double delta, gsl_rng* rng);
+
+double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]);
