@@ -197,6 +197,7 @@ add_executable(H2
     H2/src/main.c
     H2/src/run.c
     H2/src/tools.c
+    H2/src/metropolis.c
     H2/src/task1.c
 )
 
