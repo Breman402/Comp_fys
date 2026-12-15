@@ -1,3 +1,4 @@
+#include <gsl/gsl_statistics_double.h>
 #include <math.h>
 
 #include "H2_tools.h"
@@ -50,6 +51,33 @@ double autocorrelation(const double *values, int num_samples, int lag,
     }
 
     return correlation / ((num_samples - lag) * variance);
+}
+
+double calculate_variance(const double *values, int num_samples)
+{
+    double mean = gsl_stats_mean(values, 1, num_samples);
+
+    return gsl_stats_variance_with_fixed_mean(values, 1, num_samples, mean);
+}
+
+double block_averaging(const double *values, int num_samples, int block_size,
+                       double variance, double *block_averages)
+{
+    int num_blocks = num_samples / block_size;
+
+    // Calculate the mean of each complete block.
+    for (int j = 0; j < num_blocks; j++)
+    {
+        const double *block_start = values + j * block_size;
+
+        block_averages[j] = gsl_stats_mean(block_start, 1, block_size);
+    }
+
+    // Calculate the variance of the block averages.
+    double block_variance = calculate_variance(block_averages, num_blocks);
+
+    // Statistical inefficiency according to Equation (137).
+    return block_size * block_variance / variance;
 }
 
 void write_csv_row(FILE *file, const double values[], size_t num_columns)
