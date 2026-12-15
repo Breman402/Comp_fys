@@ -11,3 +11,5 @@
 bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha, const double delta, gsl_rng* rng);
 
 double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]);
+
+double local_energy(double r1, double r2, double cos_theta, double alpha);

@@ -106,6 +106,8 @@ static void write_samples_csv(const char* filename, double alpha, double delta,
 
   fputs("r1_bohr,r2_bohr,cos_theta\n", file);
 
+  double total_energy = 0.0;
+
   for (int step = 0; step < num_samples && !ferror(file); step++) {
     metropolis_step(positions, alpha, delta, rng);
 
@@ -114,9 +116,14 @@ static void write_samples_csv(const char* filename, double alpha, double delta,
     double r2 = hypot(hypot(positions[1][0], positions[1][1]), positions[1][2]);
     double cos_theta = electron_angle_cosine(positions);
 
-    double row[] = {r1, r2, cos_theta};
-    write_csv_row(file, row, 3);
+    double energy = local_energy(r1, r2, cos_theta, alpha);
+    total_energy += energy;
+
+    double row[] = {r1, r2, cos_theta, energy};
+    write_csv_row(file, row, 4);
   }
+
+  printf("Estimated ground state energy: %.8f a.u.\n", total_energy / num_samples);
 
   int write_failed = ferror(file);
   if (fclose(file) != 0 || write_failed) {
