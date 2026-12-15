@@ -2,54 +2,65 @@
 
 #include "H2_tools.h"
 
-double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]) {
-  const double* r1 = positions[0];
-  const double* r2 = positions[1];
+double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3])
+{
+    const double *r1 = positions[0];
+    const double *r2 = positions[1];
 
-  double dot = 0.0;
-  double r1_squared = 0.0;
-  double r2_squared = 0.0;
+    double dot = 0.0;
+    double r1_squared = 0.0;
+    double r2_squared = 0.0;
 
-  for (int i = 0; i < 3; i++) {
-    dot += r1[i] * r2[i];
-    r1_squared += r1[i] * r1[i];
-    r2_squared += r2[i] * r2[i];
-  }
-
-  if (r1_squared == 0.0 || r2_squared == 0.0) {
-    return NAN;  // The angle is undefined if an electron is at the nucleus.
-  }
-
-  double cosine = dot / (sqrt(r1_squared) * sqrt(r2_squared));
-  return fmax(-1.0, fmin(1.0, cosine));  // Guard against roundoff.
-}
-
-double local_energy(double r1, double r2, double cos_theta, double alpha) {
-  // Distance between the two electrons
-  double r12 = sqrt(r1 * r1 + r2 * r2 - 2.0 * r1 * r2 * cos_theta);
-
-  double q = 1.0 + alpha * r12;
-
-  // Local energy according to Equation (7)
-  return -4.0 + (r1 + r2) * (1.0 - cos_theta) / (r12 * q * q) - 1.0 / (r12 * q * q * q) - 1.0 / (4.0 * q * q * q * q) + 1.0 / r12;
-}
-
-double autocorrelation(const double* values, int num_samples, int lag, double mean, double variance) {
-  double correlation = 0.0;
-
-  for (int i = 0; i < num_samples - lag; i++) {
-    correlation += (values[i] - mean) * (values[i + lag] - mean);
-  }
-
-  return correlation / ((num_samples - lag) * variance);
-}
-
-void write_csv_row(FILE* file, const double values[], size_t num_columns) {
-  for (size_t i = 0; i < num_columns; i++) {
-    if (i > 0) {
-      fputc(',', file);
+    for (int i = 0; i < 3; i++)
+    {
+        dot += r1[i] * r2[i];
+        r1_squared += r1[i] * r1[i];
+        r2_squared += r2[i] * r2[i];
     }
-    fprintf(file, "%.12g", values[i]);
-  }
-  fputc('\n', file);
+
+    if (r1_squared == 0.0 || r2_squared == 0.0)
+    {
+        return NAN; // The angle is undefined if an electron is at the nucleus.
+    }
+
+    double cosine = dot / (sqrt(r1_squared) * sqrt(r2_squared));
+    return fmax(-1.0, fmin(1.0, cosine)); // Guard against roundoff.
+}
+
+double local_energy(double r1, double r2, double cos_theta, double alpha)
+{
+    // Distance between the two electrons
+    double r12 = sqrt(r1 * r1 + r2 * r2 - 2.0 * r1 * r2 * cos_theta);
+
+    double q = 1.0 + alpha * r12;
+
+    // Local energy according to Equation (7)
+    return -4.0 + (r1 + r2) * (1.0 - cos_theta) / (r12 * q * q) -
+           1.0 / (r12 * q * q * q) - 1.0 / (4.0 * q * q * q * q) + 1.0 / r12;
+}
+
+double autocorrelation(const double *values, int num_samples, int lag,
+                       double mean, double variance)
+{
+    double correlation = 0.0;
+
+    for (int i = 0; i < num_samples - lag; i++)
+    {
+        correlation += (values[i] - mean) * (values[i + lag] - mean);
+    }
+
+    return correlation / ((num_samples - lag) * variance);
+}
+
+void write_csv_row(FILE *file, const double values[], size_t num_columns)
+{
+    for (size_t i = 0; i < num_columns; i++)
+    {
+        if (i > 0)
+        {
+            fputc(',', file);
+        }
+        fprintf(file, "%.12g", values[i]);
+    }
+    fputc('\n', file);
 }
