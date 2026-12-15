@@ -1,4 +1,4 @@
-"""Plot single-run and ensemble equilibration for H2b Task 2."""
+"""Plot equilibration, autocorrelation and statistical inefficiency for H2b."""
 
 from pathlib import Path
 
@@ -7,6 +7,7 @@ import numpy as np
 
 
 LAST_STEP = 1000  # Include the starting configuration at step 0.
+PLOT_MAX_LAG = 200  # Display range for the two correlation panels.
 WINDOW = 25       # Odd number of samples for the centered moving average.
 TASK1_ENERGY = -2.87876236  # Atomic units
 
@@ -64,6 +65,42 @@ def plot_ensemble(directory):
     print(f"Saved {output}")
 
 
+def plot_autocorrelation(directory):
+    path = directory / "H2_task2_autocorrelation.csv"
+    if not path.is_file():
+        print(f"Skipping autocorrelation plot. Missing {path}")
+        return
+
+    data = np.genfromtxt(path, delimiter=",", names=True, ndmin=1)
+    lag = data["lag"]
+    correlation = data["autocorrelation"]
+    inefficiency = data["statistical_inefficiency"]
+
+    if len(lag) < 2 or not np.array_equal(lag, np.arange(len(lag))):
+        raise ValueError(f"{path.name} must contain consecutive lags from zero.")
+    if not np.all(np.isfinite(correlation)) or not np.all(np.isfinite(inefficiency)):
+        raise ValueError(f"Non-finite correlation or inefficiency in {path.name}.")
+
+    # The C program has already discarded equilibration and calculated s(k).
+    visible = lag <= PLOT_MAX_LAG
+    lag = lag[visible]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.2, 3.1),
+                                      constrained_layout=True)
+    left.axhline(0, color="0.5", linestyle="--", linewidth=1)
+    left.plot(lag, correlation[visible], color="#005a83", linewidth=1.5)
+    left.set_ylabel(r"Autocorrelation $\Phi(k)$")
+    right.plot(lag, inefficiency[visible], color="#b34212", linewidth=1.5)
+    right.set_ylabel(r"Statistical inefficiency $s(k)$")
+    for ax in (left, right):
+        ax.set_xlabel(r"Lag $k$ (Metropolis steps)")
+        ax.set_xlim(0, lag[-1])
+        ax.grid(axis="y", alpha=0.2)
+
+    output = directory / "task2_autocorrelation.pdf"
+    fig.savefig(output)
+    print(f"Saved {output}")
+
+
 def main():
     path = find_csv()
     if LAST_STEP < 1 or WINDOW < 1 or WINDOW % 2 == 0:
@@ -100,6 +137,7 @@ def main():
     fig.savefig(output)
     print(f"Saved {output}")
     plot_ensemble(path.parent)
+    plot_autocorrelation(path.parent)
     plt.show()
 
 
