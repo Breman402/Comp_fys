@@ -10,6 +10,7 @@ LAST_STEP = 1000  # Include the starting configuration at step 0.
 PLOT_MAX_LAG = 200  # Display range for the two correlation panels.
 WINDOW = 25       # Odd number of samples for the centered moving average.
 TASK1_ENERGY = -2.87876236  # Atomic units
+S_CORR = 13.2  # Plateau estimate from the Task 2 autocorrelation plot.
 
 
 def find_csv():
@@ -101,6 +102,38 @@ def plot_autocorrelation(directory):
     print(f"Saved {output}")
 
 
+def plot_block_averaging(directory):
+    path = directory / "H2_task2_block_averaging.csv"
+    if not path.is_file():
+        print(f"Skipping block averaging plot. Missing {path}")
+        return
+
+    data = np.genfromtxt(path, delimiter=",", names=True, ndmin=1)
+    sizes = data["block_size"]
+    inefficiency = data["statistical_inefficiency"]
+    if not sizes.size or not np.all(np.isfinite(sizes) & (sizes > 0)):
+        raise ValueError(f"Missing or invalid block sizes in {path.name}.")
+    if not np.all(np.isfinite(inefficiency)):
+        raise ValueError(f"Non-finite statistical inefficiency in {path.name}.")
+
+    fig, ax = plt.subplots(figsize=(7.2, 3.6), constrained_layout=True)
+    ax.plot(sizes, inefficiency, color="#005a83", linewidth=1.1,
+            label="Block averaging")
+    ax.axhline(S_CORR, color="#b34212", linestyle="--", linewidth=1.5,
+               label=rf"Autocorrelation estimate ($s_{{\mathrm{{corr}}}} = {S_CORR:g}$)")
+    ax.set_xlabel(r"Block size $B$ (Metropolis steps)")
+    ax.set_ylabel(r"Statistical inefficiency $s(B)$")
+    ax.set_xlim(left=0)
+    ax.set_ylim(bottom=0)
+    ax.grid(axis="y", alpha=0.2)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
+              ncol=2, frameon=False)
+
+    output = directory / "task2_block_averaging.pdf"
+    fig.savefig(output)
+    print(f"Saved {output}")
+
+
 def main():
     path = find_csv()
     if LAST_STEP < 1 or WINDOW < 1 or WINDOW % 2 == 0:
@@ -138,6 +171,7 @@ def main():
     print(f"Saved {output}")
     plot_ensemble(path.parent)
     plot_autocorrelation(path.parent)
+    plot_block_averaging(path.parent)
     plt.show()
 
 

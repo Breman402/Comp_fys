@@ -100,6 +100,66 @@ static void write_autocorrelation_csv(const char *filename,
     }
 }
 
+static void write_block_averaging_csv(const char *filename,
+                                      const double *values, int num_samples,
+                                      int max_block_size, int block_step)
+{
+    if (block_step < 1 || max_block_size < 1 ||
+        max_block_size > num_samples / 2)
+    {
+        fprintf(stderr, "Invalid block averaging parameters.\n");
+        return;
+    }
+
+    double variance = calculate_variance(values, num_samples);
+
+    if (!isfinite(variance) || variance <= 0.0)
+    {
+        fprintf(stderr, "Invalid energy variance.\n");
+        return;
+    }
+
+    FILE *file = fopen(filename, "w");
+    if (file == NULL)
+    {
+        perror(filename);
+        return;
+    }
+
+    // Allocate memory once and reuse it for each block size.
+    double *block_averages = malloc(num_samples * sizeof(double));
+
+    if (block_averages == NULL)
+    {
+        fprintf(stderr, "Could not allocate block averages.\n");
+        fclose(file);
+        return;
+    }
+
+    fputs("block_size,num_blocks,statistical_inefficiency\n", file);
+
+    for (int block_size = 1; block_size <= max_block_size && !ferror(file);
+         block_size += block_step)
+    {
+        int num_blocks = num_samples / block_size;
+
+        double statistical_inefficiency = block_averaging(
+            values, num_samples, block_size, variance, block_averages);
+
+        double row[] = {block_size, num_blocks, statistical_inefficiency};
+
+        write_csv_row(file, row, 3);
+    }
+
+    free(block_averages);
+
+    int write_failed = ferror(file);
+    if (fclose(file) != 0 || write_failed)
+    {
+        fprintf(stderr, "Could not finish writing %s\n", filename);
+    }
+}
+
 void task2(void)
 {
     const double alpha = 0.1;
@@ -154,6 +214,14 @@ void task2(void)
 
     write_autocorrelation_csv("H2_task2_autocorrelation.csv",
                               equilibrated_energies, num_samples, 200);
+
+    // Statistical inefficiency analysis using block averaging.
+    const int max_block_size = 1000;
+    const int block_step = 1;
+
+    write_block_averaging_csv("H2_task2_block_averaging.csv",
+                              equilibrated_energies, num_samples,
+                              max_block_size, block_step);
 
     gsl_rng_free(rng);
     free(energies);
