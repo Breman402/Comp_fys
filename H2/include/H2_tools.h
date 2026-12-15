@@ -14,4 +14,6 @@ double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]);
 
 double local_energy(double r1, double r2, double cos_theta, double alpha);
 
+double autocorrelation(const double* values, int num_samples, int lag, double mean, double variance);
+
 void write_csv_row(FILE* file, const double values[], size_t num_columns);

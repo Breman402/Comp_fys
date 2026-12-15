@@ -31,11 +31,17 @@ double local_energy(double r1, double r2, double cos_theta, double alpha) {
   double q = 1.0 + alpha * r12;
 
   // Local energy according to Equation (7)
-  return -4.0
-         + (r1 + r2) * (1.0 - cos_theta) / (r12 * q * q)
-         - 1.0 / (r12 * q * q * q)
-         - 1.0 / (4.0 * q * q * q * q)
-         + 1.0 / r12;
+  return -4.0 + (r1 + r2) * (1.0 - cos_theta) / (r12 * q * q) - 1.0 / (r12 * q * q * q) - 1.0 / (4.0 * q * q * q * q) + 1.0 / r12;
+}
+
+double autocorrelation(const double* values, int num_samples, int lag, double mean, double variance) {
+  double correlation = 0.0;
+
+  for (int i = 0; i < num_samples - lag; i++) {
+    correlation += (values[i] - mean) * (values[i + lag] - mean);
+  }
+
+  return correlation / ((num_samples - lag) * variance);
 }
 
 void write_csv_row(FILE* file, const double values[], size_t num_columns) {
