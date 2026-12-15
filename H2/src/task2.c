@@ -52,13 +52,24 @@ void task2(void) {
     return;
   }
 
-  // An unlikely configuration of the two electrons:
-  double positions[ATOM_ELECTRONS][3] = {
-      {5.0, 0.0, 0.0},
-      {-5.0, 0.0, 0.0}};
+  // Generate independent simulations for ensemble averaging.
+  const int num_runs = 100;
+  const int ensemble_steps = 1000;
 
-  write_local_energy_csv("H2_task2_local_energy.csv", alpha, delta, num_steps,
-                         positions, rng);
+  for (int run = 0; run < num_runs; run++) {
+    // Reset the initial configuration for each simulation with an unlikely
+    // configuration.
+    double initial_positions[ATOM_ELECTRONS][3] = {
+        {5.0, 0.0, 0.0},
+        {-5.0, 0.0, 0.0}};
+
+    char filename[64];
+    snprintf(filename, sizeof(filename),
+             "H2_task2_run_%03d.csv", run);
+
+    write_local_energy_csv(filename, alpha, delta,
+                           ensemble_steps, initial_positions, rng);
+  }
 
   gsl_rng_free(rng);
 }
