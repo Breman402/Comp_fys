@@ -153,7 +153,7 @@ void task2(void)
     const int num_samples = num_steps - discard_steps;
 
     write_autocorrelation_csv("H2_task2_autocorrelation.csv",
-                              equilibrated_energies, num_samples, 1000);
+                              equilibrated_energies, num_samples, 200);
 
     gsl_rng_free(rng);
     free(energies);
