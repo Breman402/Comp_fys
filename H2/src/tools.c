@@ -37,3 +37,13 @@ double local_energy(double r1, double r2, double cos_theta, double alpha) {
          - 1.0 / (4.0 * q * q * q * q)
          + 1.0 / r12;
 }
+
+void write_csv_row(FILE* file, const double values[], size_t num_columns) {
+  for (size_t i = 0; i < num_columns; i++) {
+    if (i > 0) {
+      fputc(',', file);
+    }
+    fprintf(file, "%.12g", values[i]);
+  }
+  fputc('\n', file);
+}

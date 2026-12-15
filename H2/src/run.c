@@ -10,8 +10,14 @@ int run(int argc, char* argv[]) {
   // This makes it possible to test
   // 100% of you code
 
+  printf("Running H2 Task 1 simulation... \n");
   if (TASK1) {
     task1();
+  }
+
+  printf("Running H2 Task 2 simulation... \n");
+  if (TASK2) {
+    task2();
   }
 
   return 0;

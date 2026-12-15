@@ -13,3 +13,5 @@ bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha, co
 double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]);
 
 double local_energy(double r1, double r2, double cos_theta, double alpha);
+
+void write_csv_row(FILE* file, const double values[], size_t num_columns);

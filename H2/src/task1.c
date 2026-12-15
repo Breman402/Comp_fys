@@ -5,16 +5,6 @@ static double radial_density(double r, double z) {
   return 4.0 * z * z * z * r * r * exp(-2.0 * z * r);
 }
 
-void write_csv_row(FILE* file, const double values[], size_t num_columns) {
-  for (size_t i = 0; i < num_columns; i++) {
-    if (i > 0) {
-      fputc(',', file);
-    }
-    fprintf(file, "%.12g", values[i]);
-  }
-  fputc('\n', file);
-}
-
 void write_reference_curves_csv(const char* filename, double r_max, int num_points, double z) {
   if (filename == NULL || !isfinite(r_max) || r_max <= 0.0 ||
       num_points < 2 || !isfinite(z) || z <= 0.0) {

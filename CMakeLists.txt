@@ -199,6 +199,7 @@ add_executable(H2
     H2/src/tools.c
     H2/src/metropolis.c
     H2/src/task1.c
+    H2/src/task2.c
 )
 
 target_include_directories(H2 PRIVATE
