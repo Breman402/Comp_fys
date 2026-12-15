@@ -57,7 +57,7 @@ void task2(void) {
       {5.0, 0.0, 0.0},
       {-5.0, 0.0, 0.0}};
 
-  write_local_energy_csv("task2_local_energy.csv", alpha, delta, num_steps,
+  write_local_energy_csv("H2_task2_local_energy.csv", alpha, delta, num_steps,
                          positions, rng);
 
   gsl_rng_free(rng);
