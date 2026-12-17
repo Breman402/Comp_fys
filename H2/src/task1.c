@@ -56,8 +56,9 @@ static void write_acceptance_csv(const char* filename, double alpha,
 
     // Start each delta from the same electron positions.
     double positions[ATOM_ELECTRONS][3] = {
-        {1.0, 0.0, 0.0},
-        {-1.0, 0.0, 0.0}};
+      {1.0, 0.0, 0.0},
+      {-1.0, 0.0, 0.0}
+    };
 
     for (int step = 0; step < num_steps; step++) {
       if (metropolis_step(positions, alpha, delta, rng)) {
@@ -86,22 +87,23 @@ static void write_samples_csv(const char* filename, double alpha, double delta,
   }
 
   double positions[ATOM_ELECTRONS][3] = {
-      {1.0, 0.0, 0.0},
-      {-1.0, 0.0, 0.0}};
+    {1.0, 0.0, 0.0},
+    {-1.0, 0.0, 0.0}
+  };
 
   // Let the chain move away from its starting configuration.
   for (int step = 0; step < num_equilibration_steps; step++) {
     metropolis_step(positions, alpha, delta, rng);
   }
 
-  fputs("r1_bohr,r2_bohr,cos_theta\n", file);
+  fputs("r1_bohr,r2_bohr,cos_theta,local_energy\n", file);
 
   double total_energy = 0.0;
 
   for (int step = 0; step < num_samples && !ferror(file); step++) {
     metropolis_step(positions, alpha, delta, rng);
 
-    // hypot is hypotenuse, which computes sqrt(x^2 + y^2)
+    // hypot is hypotenuse, which computes sqrt(x^2 + y^2 + z^2)
     double r1 = hypot(hypot(positions[0][0], positions[0][1]), positions[0][2]);
     double r2 = hypot(hypot(positions[1][0], positions[1][1]), positions[1][2]);
     double cos_theta = electron_angle_cosine(positions);

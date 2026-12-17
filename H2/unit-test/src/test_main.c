@@ -23,7 +23,7 @@ START_TEST(test_what_you_wanna_test)
 
 
 int
-main()
+main(void)
 {
     test_setup("testing", "core");
     

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <gsl/gsl_rng.h>
+#include <gsl/gsl_randist.h>
+#include <gsl/gsl_statistics_double.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -19,8 +21,6 @@ double autocorrelation(const double *values, int num_samples, int lag,
                        double mean, double variance);
 
 void write_csv_row(FILE *file, const double values[], size_t num_columns);
-
-double calculate_variance(const double *values, int num_samples);
 
 double block_averaging(const double *values, int num_samples, int block_size,
                        double variance, double *block_averages);

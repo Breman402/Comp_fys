@@ -11,13 +11,14 @@ PLOT_MAX_LAG = 200  # Display range for the two correlation panels.
 WINDOW = 25       # Odd number of samples for the centered moving average.
 TASK1_ENERGY = -2.87876236  # Atomic units
 S_CORR = 13.2  # Plateau estimate from the Task 2 autocorrelation plot.
+FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
+DATA_DIR = Path(__file__).resolve().parent.parent.parent / "build"
 
 
 def find_csv():
-    for parent in Path(__file__).resolve().parents:
-        path = parent / "build" / "H2_task2_local_energy.csv"
-        if path.is_file():
-            return path
+    path = DATA_DIR / "H2_task2_local_energy.csv"
+    if path.is_file():
+        return path
     raise FileNotFoundError("Could not find build/H2_task2_local_energy.csv "
                             "in the project. Run task2() first.")
 
@@ -61,7 +62,7 @@ def plot_ensemble(directory):
     ax.margins(x=0, y=0.06)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
               ncol=3, frameon=False, fontsize=9)
-    output = directory / "task2_ensemble.pdf"
+    output = FIGURES_DIR / "task2_ensemble.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
 
@@ -97,7 +98,7 @@ def plot_autocorrelation(directory):
         ax.set_xlim(0, lag[-1])
         ax.grid(axis="y", alpha=0.2)
 
-    output = directory / "task2_autocorrelation.pdf"
+    output = FIGURES_DIR / "task2_autocorrelation.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
 
@@ -120,7 +121,7 @@ def plot_block_averaging(directory):
     ax.plot(sizes, inefficiency, color="#005a83", linewidth=1.1,
             label="Block averaging")
     ax.axhline(S_CORR, color="#b34212", linestyle="--", linewidth=1.5,
-               label=rf"Autocorrelation estimate ($s_{{\mathrm{{corr}}}} = {S_CORR:g}$)")
+               label=rf"Autocorrelation estimate ($n_s \approx {S_CORR:g}$)")
     ax.set_xlabel(r"Block size $B$ (Metropolis steps)")
     ax.set_ylabel(r"Statistical inefficiency $s(B)$")
     ax.set_xlim(left=0)
@@ -129,7 +130,7 @@ def plot_block_averaging(directory):
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
               ncol=2, frameon=False)
 
-    output = directory / "task2_block_averaging.pdf"
+    output = FIGURES_DIR / "task2_block_averaging.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
 
@@ -166,7 +167,8 @@ def main():
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
               ncol=3, frameon=False, fontsize=9)
 
-    output = path.with_name("task2_equilibration.pdf")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    output = FIGURES_DIR / "task2_equilibration.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
     plot_ensemble(path.parent)

@@ -1,6 +1,3 @@
-#include <gsl/gsl_statistics_double.h>
-#include <math.h>
-
 #include "H2_tools.h"
 
 double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3])
@@ -35,7 +32,7 @@ double local_energy(double r1, double r2, double cos_theta, double alpha)
 
     double q = 1.0 + alpha * r12;
 
-    // Local energy according to Equation (7)
+    // Local energy according to Eq. 7 in the assignment 
     return -4.0 + (r1 + r2) * (1.0 - cos_theta) / (r12 * q * q) -
            1.0 / (r12 * q * q * q) - 1.0 / (4.0 * q * q * q * q) + 1.0 / r12;
 }
@@ -46,18 +43,14 @@ double autocorrelation(const double *values, int num_samples, int lag,
     double correlation = 0.0;
 
     for (int i = 0; i < num_samples - lag; i++)
-    {
+    {   
+        // In a stationary system:
+        // <f_i * f_{i+lag}> - <f>^2 = <(f_i - <f>)(f_{i+lag} - <f>)>
         correlation += (values[i] - mean) * (values[i + lag] - mean);
     }
 
+    // Autocorrelation (Eq. 74 in Wahnström's notes)
     return correlation / ((num_samples - lag) * variance);
-}
-
-double calculate_variance(const double *values, int num_samples)
-{
-    double mean = gsl_stats_mean(values, 1, num_samples);
-
-    return gsl_stats_variance_with_fixed_mean(values, 1, num_samples, mean);
 }
 
 double block_averaging(const double *values, int num_samples, int block_size,
@@ -74,9 +67,11 @@ double block_averaging(const double *values, int num_samples, int block_size,
     }
 
     // Calculate the variance of the block averages.
-    double block_variance = calculate_variance(block_averages, num_blocks);
+    double block_variance = gsl_stats_variance_with_fixed_mean(
+        block_averages, 1, num_blocks, gsl_stats_mean(block_averages, 1, num_blocks)
+    );
 
-    // Statistical inefficiency according to Equation (137).
+    // Statistical inefficiency according to Eq. 78 in Wahnström's notes.
     return block_size * block_variance / variance;
 }
 

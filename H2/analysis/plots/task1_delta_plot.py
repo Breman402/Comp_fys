@@ -1,6 +1,5 @@
 """Plot the H2b Metropolis acceptance percentage for each displacement size."""
 
-import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -9,24 +8,17 @@ import numpy as np
 
 def main():
     script_dir = Path(__file__).resolve().parent
-    data_dir = script_dir / "build"
-    for parent in (script_dir, *script_dir.parents):
-        if (parent / "build").is_dir():
-            data_dir = parent / "build"
-            break
+    figures_dir = script_dir.parent / "figures"
+    data_dir = script_dir.parent.parent / "build"
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=data_dir,
-                        help="CSV directory (defaults to the project build directory).")
-    args = parser.parse_args()
-    csv_path = args.data_dir / "H2_task1_acceptance.csv"
+    csv_path = data_dir / "H2_task1_acceptance.csv"
     if not csv_path.is_file():
-        parser.exit(1, f"Could not find {csv_path}. Run the C delta sweep first.\n")
+        raise FileNotFoundError(f"Could not find {csv_path}. Run the C delta sweep first.")
 
     data = np.genfromtxt(csv_path, delimiter=",", names=True, ndmin=1)
     valid = data[np.isfinite(data["delta"]) & np.isfinite(data["acceptance_percent"])]
     if not valid.size:
-        parser.exit(1, f"No measured acceptance values in {csv_path}.\n")
+        raise ValueError(f"No measured acceptance values in {csv_path}.")
     closest = valid[np.argmin(np.abs(valid["acceptance_percent"] - 50.0))]
     fig, ax = plt.subplots(figsize=(7, 4.5), constrained_layout=True)
     ax.plot(data["delta"], data["acceptance_percent"], "o-", label="Metropolis")
@@ -42,7 +34,8 @@ def main():
     ax.set_yticks(range(0, 101, 10))
     ax.legend()
 
-    fig.savefig(args.data_dir / "task1_acceptance.pdf")
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(figures_dir / "task1_acceptance.pdf")
     plt.show()
 
 

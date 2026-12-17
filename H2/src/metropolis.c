@@ -10,7 +10,7 @@ double* get_random_displacement(const double delta, gsl_rng* rng) {
 
   static double displacement[3];
   for (int i = 0; i < 3; i++) {
-    displacement[i] = gsl_rng_uniform(rng) * 2 * delta - delta;
+    displacement[i] = gsl_ran_flat(rng, -delta, delta);
   }
 
   return displacement;
@@ -59,8 +59,7 @@ bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha, co
   double probability_ratio = ratio * ratio;
 
   // Accept or reject the move based on the Metropolis criterion.
-  if (probability_ratio >= 1.0 ||
-      gsl_rng_uniform(rng) < probability_ratio) {
+  if (probability_ratio >= 1.0 || gsl_rng_uniform(rng) < probability_ratio) {
     return true;
   }
 

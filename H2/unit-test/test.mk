@@ -1,26 +1,25 @@
-OBJ_TEST += \
-       obj_test/test_main.o
-
-
 CFLAGS += \
 	-fsanitize=address \
 	-fno-omit-frame-pointer \
 	-Iunit-test/include/ \
+	$(shell pkg-config --cflags check 2>/dev/null) \
 	-O0
 LIB += \
-     -lcheck
+     $(or $(shell pkg-config --libs check 2>/dev/null),-lcheck)
 
 
-test: obj_test run-test
+test: $(BUILD_DIR)/run-test
 
-run-test: $(OBJ_TEST)
-	$(CC) $(CFLAGS) $^ -o $@ $(LIB)
+$(BUILD_DIR)/run-test: $(OBJ_TEST)
+	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@ $(LIB)
 
-obj_test/%.o: unit-test/src/%.c
+$(BUILD_DIR)/obj_test/%.o: unit-test/src/%.c | $(BUILD_DIR)/obj_test
 	$(CC) -MMD -c $(CFLAGS) $< -o $@ 
 
-obj_test/%.o: src/%.c
+$(BUILD_DIR)/obj_test/%.o: src/%.c | $(BUILD_DIR)/obj_test
 	$(CC) -MMD -c $(CFLAGS) $< -o $@ 
 
-obj_test:
-	mkdir -p obj_test
+$(BUILD_DIR)/obj_test:
+	mkdir -p $@
+
+.PHONY: test

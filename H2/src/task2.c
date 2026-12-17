@@ -24,11 +24,8 @@ static void write_local_energy_csv(const char *filename, double alpha,
         }
 
         // Calculate distances from the nucleus.
-        double r1 =
-            hypot(hypot(positions[0][0], positions[0][1]), positions[0][2]);
-
-        double r2 =
-            hypot(hypot(positions[1][0], positions[1][1]), positions[1][2]);
+        double r1 = hypot(hypot(positions[0][0], positions[0][1]), positions[0][2]);
+        double r2 = hypot(hypot(positions[1][0], positions[1][1]), positions[1][2]);
 
         // Calculate angular correlation and local energy.
         double cos_theta = electron_angle_cosine(positions);
@@ -63,25 +60,17 @@ static void write_autocorrelation_csv(const char *filename,
     fputs("lag,autocorrelation,statistical_inefficiency\n", file);
 
     // Calculate mean and variance for normalization.
-    double mean = 0.0;
-    double variance = 0.0;
-
-    for (int i = 0; i < num_samples; i++)
-    {
-        mean += values[i];
-        variance += values[i] * values[i];
-    }
-
-    mean /= num_samples;
-    variance = variance / num_samples - mean * mean;
+    double mean = gsl_stats_mean(values, 1, num_samples);
+    double variance = gsl_stats_variance_with_fixed_mean(
+        values, 1, num_samples, mean
+    );
 
     // Calculate autocorrelation and cumulative statistical inefficiency.
     double statistical_inefficiency = 1.0;
 
     for (int lag = 0; lag <= max_lag && !ferror(file); lag++)
     {
-        double correlation =
-            autocorrelation(values, num_samples, lag, mean, variance);
+        double correlation = autocorrelation(values, num_samples, lag, mean, variance);
 
         // Exclude lag zero since its contribution is already included.
         if (lag > 0)
@@ -110,8 +99,10 @@ static void write_block_averaging_csv(const char *filename,
         fprintf(stderr, "Invalid block averaging parameters.\n");
         return;
     }
-
-    double variance = calculate_variance(values, num_samples);
+    
+    double variance = gsl_stats_variance_with_fixed_mean(
+        values, 1, num_samples, gsl_stats_mean(values, 1, num_samples)
+    );
 
     if (!isfinite(variance) || variance <= 0.0)
     {
