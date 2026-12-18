@@ -25,6 +25,13 @@ double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3])
     return fmax(-1.0, fmin(1.0, cosine)); // Guard against roundoff.
 }
 
+double log_wavefunction_derivative(double r12, double alpha)
+{   
+    double denominator = 1.0 + alpha * r12;
+
+    return -r12 * r12 / (2.0 * denominator * denominator);
+}
+
 double local_energy(double r1, double r2, double cos_theta, double alpha)
 {
     // Distance between the two electrons

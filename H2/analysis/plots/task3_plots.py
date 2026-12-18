@@ -152,6 +152,13 @@ def main():
         run_path, delimiter=",", names=True, ndmin=1
     )
 
+    mean_individual_error = np.mean(run_data["standard_error"])
+    mean_combined_error = np.mean(result_data["standard_error"])
+
+    print(f"Average individual standard error: {mean_individual_error:.8f} a.u.")
+    print(f"Average combined standard error:   {mean_combined_error:.8f} a.u.")
+    print(f"Error reduction factor: {mean_individual_error / mean_combined_error:.4f}")
+
     plot_alpha_search(result_data, figures_dir)
 
     plot_independent_runs(

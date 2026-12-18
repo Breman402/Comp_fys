@@ -201,6 +201,7 @@ add_executable(H2
     H2/src/task1.c
     H2/src/task2.c
     H2/src/task3.c
+    H2/src/task4.c
 )
 
 target_include_directories(H2 PRIVATE

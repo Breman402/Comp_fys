@@ -31,7 +31,8 @@ OBJ = \
       $(BUILD_DIR)/obj/metropolis.o \
       $(BUILD_DIR)/obj/task1.o \
       $(BUILD_DIR)/obj/task2.o \
-      $(BUILD_DIR)/obj/task3.o
+      $(BUILD_DIR)/obj/task3.o \
+      $(BUILD_DIR)/obj/task4.o
 MAIN = \
        $(BUILD_DIR)/obj/main.o
 OBJ_TEST = $(patsubst $(BUILD_DIR)/obj/%.o,$(BUILD_DIR)/obj_test/%.o,$(OBJ)) \

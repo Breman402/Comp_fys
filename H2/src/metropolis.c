@@ -16,6 +16,7 @@ double* get_random_displacement(const double delta, gsl_rng* rng) {
   return displacement;
 }
 
+// Generalized helium trial wave function for N electrons
 double trial_wavefunction(const double positions[ATOM_ELECTRONS][3], double alpha) {
   double exponent = 0.0;
 

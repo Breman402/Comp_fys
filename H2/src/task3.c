@@ -7,7 +7,7 @@ typedef struct
     double mean_variance; // Estimated variance of the mean energy of run j.
 } sim_t;
 
-sim_t simulate(
+static sim_t simulate(
     double alpha,
     double delta,
     double statistical_inefficiency,

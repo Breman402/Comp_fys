@@ -15,6 +15,8 @@ bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha,
 
 double electron_angle_cosine(const double positions[ATOM_ELECTRONS][3]);
 
+double log_wavefunction_derivative(double r12, double alpha);
+
 double local_energy(double r1, double r2, double cos_theta, double alpha);
 
 double autocorrelation(const double *values, int num_samples, int lag,
