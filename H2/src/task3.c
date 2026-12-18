@@ -107,7 +107,7 @@ void task3(void)
     {
         double alpha = alpha_min + a * alpha_step;
 
-        double energy_sum = 0.0;
+        double mean_energy_sum = 0.0;
         double mean_variance_sum = 0.0;
 
         for (int run = 0; run < independent_runs; run++)
@@ -139,13 +139,16 @@ void task3(void)
 
             write_csv_row(run_file, row, 4);
 
-            energy_sum += result.mean_energy;
+            mean_energy_sum += result.mean_energy;
             mean_variance_sum += result.mean_variance;
         }
 
-        // Calculate the average energy and error for this alpha.
-        double mean_energy = energy_sum / independent_runs;
-        double standard_error = sqrt(mean_variance_sum) / independent_runs;
+        // Calculate the mean energy and its standard error for this alpha.
+        double mean_energy = mean_energy_sum / independent_runs;
+
+        // Could be simplified to sqrt(mean_variance_sum) / independent_runs.
+        double mean_variance = mean_variance_sum / (independent_runs * independent_runs);
+        double standard_error = sqrt(mean_variance);
 
         if (mean_energy < best_energy)
         {
