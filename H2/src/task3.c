@@ -3,13 +3,14 @@
 
 typedef struct
 {
-    double mean_energy;
-    double energy_variance;
+    double mean_energy;   // Estimated mean energy of run j.
+    double mean_variance; // Estimated variance of the mean energy of run j.
 } sim_t;
 
 sim_t simulate(
     double alpha,
     double delta,
+    double statistical_inefficiency,
     int equilibration_steps,
     int production_steps,
     double positions[ATOM_ELECTRONS][3],
@@ -39,8 +40,12 @@ sim_t simulate(
     sim_t result;
 
     result.mean_energy = gsl_stats_mean(energies, 1, production_steps);
-    result.energy_variance = gsl_stats_variance_with_fixed_mean(
+
+    double energy_variance = gsl_stats_variance_with_fixed_mean(
         energies, 1, production_steps, result.mean_energy);
+
+    // Estimate the variance of the mean energy (Eq. 73).
+    result.mean_variance = statistical_inefficiency * energy_variance / production_steps;
 
     return result;
 }
@@ -52,11 +57,13 @@ void task3(void)
     if (result_file == NULL || run_file == NULL)
     {
         perror("Could not open .csv files");
+        if (result_file != NULL) fclose(result_file);
+        if (run_file != NULL) fclose(run_file);
         return;
     }
 
     fputs("alpha,mean_energy,standard_error\n", result_file);
-    fputs("alpha,run,mean_energy,energy_variance,standard_error\n", run_file);
+    fputs("alpha,run,mean_energy,standard_error\n", run_file);
 
     // 0.075 < alpha < 0.225
     const double alpha_min = 0.08;
@@ -119,22 +126,21 @@ void task3(void)
             sim_t result = simulate(
                 alpha,
                 delta,
+                statistical_inefficiency,
                 equilibration_steps,
                 production_steps,
                 positions,
                 energies,
                 rng);
 
-            // Estimate the variance of the mean energy (Eq. 73 in Wahnström's notes).
-            double mean_variance = statistical_inefficiency * result.energy_variance / production_steps;
-            double standard_error = sqrt(mean_variance);
+            double standard_error = sqrt(result.mean_variance);
 
-            double row[] = {alpha, run, result.mean_energy, result.energy_variance, standard_error};
+            double row[] = {alpha, run, result.mean_energy, standard_error};
 
-            write_csv_row(run_file, row, 5);
-            
+            write_csv_row(run_file, row, 4);
+
             energy_sum += result.mean_energy;
-            mean_variance_sum += mean_variance;
+            mean_variance_sum += result.mean_variance;
         }
 
         // Calculate the average energy and error for this alpha.
