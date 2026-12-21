@@ -26,5 +26,10 @@ int run(int argc, char* argv[]) {
     task4();
   }
 
+  printf("Running H2 Task 5 simulation... \n");
+  if (TASK5) {
+    task5();
+  }
+
   return 0;
 }

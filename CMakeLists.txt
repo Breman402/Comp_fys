@@ -202,10 +202,17 @@ add_executable(H2
     H2/src/task2.c
     H2/src/task3.c
     H2/src/task4.c
+    H2/src/task5.c
 )
 
 target_include_directories(H2 PRIVATE
     H2/include
 )
+
+target_compile_options(H2 PRIVATE
+    -O3
+    -march=native
+)
+
 
 target_link_libraries(H2 PRIVATE GSL::gsl m)
