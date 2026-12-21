@@ -212,7 +212,11 @@ target_include_directories(H2 PRIVATE
 target_compile_options(H2 PRIVATE
     -O3
     -march=native
+    -fno-math-errno
 )
 
+set_target_properties(H2 PROPERTIES
+    INTERPROCEDURAL_OPTIMIZATION TRUE
+)
 
 target_link_libraries(H2 PRIVATE GSL::gsl m)
