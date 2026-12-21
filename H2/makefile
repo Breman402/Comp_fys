@@ -53,7 +53,7 @@ run: $(BUILD_DIR)/H2
 	cd $(BUILD_DIR) && ./H2
 
 plots:
-	@for script in analysis/plots/*.py; do \
+	@for script in analysis/plots/task*.py; do \
 		echo "Running $$script"; \
 		MPLBACKEND=Agg python "$$script" || exit $$?; \
 	done

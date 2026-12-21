@@ -1,9 +1,12 @@
 """Plot equilibration, autocorrelation and statistical inefficiency for H2b."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
+
+if __package__:
+    from ._plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
+else:
+    from _plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
 
 
 LAST_STEP = 1000  # Include the starting configuration at step 0.
@@ -11,18 +14,9 @@ PLOT_MAX_LAG = 200  # Display range for the two correlation panels.
 WINDOW = 25       # Odd number of samples for the centered moving average.
 TASK1_ENERGY = -2.87876236  # Atomic units
 S_CORR = 13.2  # Plateau estimate from the Task 2 autocorrelation plot.
-FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
-DATA_DIR = Path(__file__).resolve().parent.parent.parent / "build"
 
 
-def find_csv():
-    path = DATA_DIR / "H2_task2_local_energy.csv"
-    if path.is_file():
-        return path
-    raise FileNotFoundError("Could not find build/H2_task2_local_energy.csv "
-                            "in the project. Run task2() first.")
-
-
+@plt.rc_context(PLOT_STYLE)
 def plot_ensemble(directory):
     paths = sorted(directory.glob("H2_task2_run_*.csv"))
     if len(paths) < 2:
@@ -61,7 +55,7 @@ def plot_ensemble(directory):
     ax.set_ylabel(r"Mean local energy $E_L$ (a.u.)")
     ax.margins(x=0, y=0.06)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
-              ncol=3, frameon=False, fontsize=9)
+              ncol=3, frameon=False, columnspacing=1, handlelength=1.5)
     output = FIGURES_DIR / "task2_ensemble.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
@@ -103,6 +97,7 @@ def plot_autocorrelation(directory):
     print(f"Saved {output}")
 
 
+@plt.rc_context(PLOT_STYLE)
 def plot_block_averaging(directory):
     path = directory / "H2_task2_block_averaging.csv"
     if not path.is_file():
@@ -135,8 +130,8 @@ def plot_block_averaging(directory):
     print(f"Saved {output}")
 
 
-def main():
-    path = find_csv()
+@plt.rc_context(PLOT_STYLE)
+def plot_equilibration(path):
     if LAST_STEP < 1 or WINDOW < 1 or WINDOW % 2 == 0:
         raise ValueError("Use a positive LAST_STEP and a positive odd WINDOW.")
 
@@ -165,12 +160,17 @@ def main():
     ax.set_ylabel(r"Local energy $E_L$ (a.u.)")
     ax.margins(x=0, y=0.06)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
-              ncol=3, frameon=False, fontsize=9)
+              ncol=3, frameon=False, columnspacing=1, handlelength=1.5)
 
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     output = FIGURES_DIR / "task2_equilibration.pdf"
     fig.savefig(output)
     print(f"Saved {output}")
+
+
+def main():
+    path = find_csv("H2_task2_local_energy.csv")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    plot_equilibration(path)
     plot_ensemble(path.parent)
     plot_autocorrelation(path.parent)
     plot_block_averaging(path.parent)

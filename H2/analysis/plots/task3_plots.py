@@ -1,11 +1,15 @@
 """Plot the Task 3 alpha search and independent simulation results."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
+if __package__:
+    from ._plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
+else:
+    from _plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
 
+
+@plt.rc_context(PLOT_STYLE)
 def plot_alpha_search(result_data, figures_dir):
 
     alpha = result_data["alpha"]
@@ -64,6 +68,7 @@ def plot_alpha_search(result_data, figures_dir):
           f"{error[best_index]:.8f} a.u.")
 
 
+@plt.rc_context(PLOT_STYLE)
 def plot_independent_runs(result_data, run_data, figures_dir):
 
     # Find the optimal alpha from the combined results.
@@ -115,8 +120,9 @@ def plot_independent_runs(result_data, run_data, figures_dir):
         axis.set_title(rf"$\alpha = {alpha:.3f}$")
         axis.set_ylabel("Mean energy (a.u.)")
         axis.grid(True, alpha=0.25)
-        axis.legend()
 
+    ax[0, 0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.15),
+                    ncol=2, frameon=False)
     ax[-1, 0].set_xlabel("Independent run")
 
     fig.tight_layout()
@@ -129,20 +135,12 @@ def plot_independent_runs(result_data, run_data, figures_dir):
 
 def main():
 
-    script_dir = Path(__file__).resolve().parent
-    figures_dir = script_dir.parent / "figures"
-    data_dir = script_dir.parent.parent / "build"
+    results_path = find_csv("H2_task3_results.csv")
+    run_path = results_path.parent / "H2_task3_runs.csv"
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-    figures_dir.mkdir(parents=True, exist_ok=True)
-
-    results_path = data_dir / "H2_task3_results.csv"
-    run_path = data_dir / "H2_task3_runs.csv"
-
-    if not results_path.is_file() or not run_path.is_file():
-        raise FileNotFoundError(
-            "Could not find needed CSV files. "
-            "Run the H2 simulation first."
-        )
+    if not run_path.is_file():
+        raise FileNotFoundError(f"Could not find {run_path}. Run the H2 simulation first.")
 
     result_data = np.genfromtxt(
         results_path, delimiter=",", names=True, ndmin=1
@@ -159,10 +157,10 @@ def main():
     print(f"Average combined standard error:   {mean_combined_error:.8f} a.u.")
     print(f"Error reduction factor: {mean_individual_error / mean_combined_error:.4f}")
 
-    plot_alpha_search(result_data, figures_dir)
+    plot_alpha_search(result_data, FIGURES_DIR)
 
     plot_independent_runs(
-        result_data, run_data, figures_dir
+        result_data, run_data, FIGURES_DIR
     )
 
     plt.show()

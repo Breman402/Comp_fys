@@ -1,14 +1,19 @@
 """Plot the Task 4 damped steepest descent convergence."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
+
+if __package__:
+    from ._plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
+else:
+    from _plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
 
 # Optimal parameter obtained from Task 3.
 TASK3_ALPHA = 0.150
 TASK3_ENERGY = -2.87881693
 
+
+@plt.rc_context(PLOT_STYLE)
 def plot_alpha_convergence(data, figures_dir):
 
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -47,6 +52,7 @@ def plot_alpha_convergence(data, figures_dir):
     )
 
 
+@plt.rc_context(PLOT_STYLE)
 def plot_energy_convergence(data, figures_dir):
 
     window = 20
@@ -101,7 +107,8 @@ def plot_energy_convergence(data, figures_dir):
     ax.set_ylabel("Mean local energy (a.u.)")
     ax.set_title("Energy convergence")
     ax.grid(True, alpha=0.25)
-    ax.legend()
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.08),
+              ncol=4, frameon=False, columnspacing=1)
 
     fig.tight_layout()
 
@@ -112,26 +119,15 @@ def plot_energy_convergence(data, figures_dir):
 
 def main():
 
-    script_dir = Path(__file__).resolve().parent
-    figures_dir = script_dir.parent / "figures"
-    data_dir = script_dir.parent.parent / "build"
-
-    figures_dir.mkdir(parents=True, exist_ok=True)
-
-    results_path = data_dir / "H2_task4_results.csv"
-
-    if not results_path.is_file():
-        raise FileNotFoundError(
-            "Could not find H2_task4_results.csv. "
-            "Run the H2 simulation first."
-        )
+    results_path = find_csv("H2_task4_results.csv")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     data = np.genfromtxt(
         results_path, delimiter=",", names=True, ndmin=1
     )
 
-    plot_alpha_convergence(data, figures_dir)
-    plot_energy_convergence(data, figures_dir)
+    plot_alpha_convergence(data, FIGURES_DIR)
+    plot_energy_convergence(data, FIGURES_DIR)
 
     plt.show()
 

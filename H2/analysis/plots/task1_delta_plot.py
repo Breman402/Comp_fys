@@ -1,19 +1,17 @@
 """Plot the H2b Metropolis acceptance percentage for each displacement size."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
+if __package__:
+    from ._plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
+else:
+    from _plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
 
+
+@plt.rc_context(PLOT_STYLE)
 def main():
-    script_dir = Path(__file__).resolve().parent
-    figures_dir = script_dir.parent / "figures"
-    data_dir = script_dir.parent.parent / "build"
-
-    csv_path = data_dir / "H2_task1_acceptance.csv"
-    if not csv_path.is_file():
-        raise FileNotFoundError(f"Could not find {csv_path}. Run the C delta sweep first.")
+    csv_path = find_csv("H2_task1_acceptance.csv")
 
     data = np.genfromtxt(csv_path, delimiter=",", names=True, ndmin=1)
     valid = data[np.isfinite(data["delta"]) & np.isfinite(data["acceptance_percent"])]
@@ -34,8 +32,8 @@ def main():
     ax.set_yticks(range(0, 101, 10))
     ax.legend()
 
-    figures_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(figures_dir / "task1_acceptance.pdf")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES_DIR / "task1_acceptance.pdf")
     plt.show()
 
 

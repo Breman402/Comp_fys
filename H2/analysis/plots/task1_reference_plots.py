@@ -1,19 +1,17 @@
 """Plot the H2b Task 1 radial and angular distributions."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 
+if __package__:
+    from ._plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
+else:
+    from _plot_settings import FIGURES_DIR, PLOT_STYLE, find_csv
 
+
+@plt.rc_context(PLOT_STYLE)
 def main():
-    script_dir = Path(__file__).resolve().parent
-    figures_dir = script_dir.parent / "figures"
-    data_dir = script_dir.parent.parent / "build"
-
-    samples_path = data_dir / "H2_task1_samples.csv"
-    if not samples_path.is_file():
-        raise FileNotFoundError(f"Could not find {samples_path}. Run the H2 simulation first.")
+    samples_path = find_csv("H2_task1_samples.csv")
     samples = np.genfromtxt(samples_path, delimiter=",", names=True, ndmin=1)
 
     reference_fig, reference_ax = plt.subplots(figsize=(7, 4.5),
@@ -32,6 +30,7 @@ def main():
                         label="Uncorrelated directions")
         angle_ax.set(xlim=(-1, 1), xlabel=r"$x = \cos\theta$",
                         ylabel=r"Probability density $P(x)$")
+        angle_ax.set_xticks(np.linspace(-1, 1, 5))
         angle_ax.legend()
         print(f"Samples with θ > 90°: {100 * np.mean(cosine < 0):.2f}%")
     else:
@@ -46,21 +45,21 @@ def main():
         ("H2reference_curvesZ27.csv", "Z = 27/16", "--"),
     ]
     for filename, label, style in references:
-        curve = np.genfromtxt(data_dir / filename, delimiter=",", names=True)
+        curve = np.genfromtxt(samples_path.parent / filename, delimiter=",", names=True)
         for radial_ax in (reference_ax, ax):
             radial_ax.plot(curve["r_bohr"], curve["rho"], style,
                            linewidth=2, label=label)
 
     for radial_ax in (reference_ax, ax):
         radial_ax.set_xlabel(r"Electron-nucleus distance $r$ (Bohr radii)")
-        radial_ax.set_ylabel(r"Radial probability density $\rho(r)$ (per Bohr radius)")
+        radial_ax.set_ylabel("Radial probability density\n" r"$\rho(r)$ (per Bohr radius)")
         radial_ax.set_xlim(left=0)
         radial_ax.set_ylim(bottom=0)
         radial_ax.legend()
 
-    figures_dir.mkdir(parents=True, exist_ok=True)
-    reference_fig.savefig(figures_dir / "task1_reference.pdf")
-    fig.savefig(figures_dir / "task1_comparison.pdf")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    reference_fig.savefig(FIGURES_DIR / "task1_reference.pdf")
+    fig.savefig(FIGURES_DIR / "task1_comparison.pdf")
     plt.show()
 
 
