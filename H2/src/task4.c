@@ -1,13 +1,6 @@
 #include "H2_tasks.h"
 #include "H2_tools.h"
 
-typedef struct
-{
-    double mean_energy;     // Estimated mean energy of run j.
-    double mean_variance;   // Estimated variance of the mean energy of run j.
-    double energy_gradient;
-} sim_t;
-
 static sim_t simulate(
     double alpha,
     double delta,

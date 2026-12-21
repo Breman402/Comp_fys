@@ -1,12 +1,6 @@
 #include "H2_tasks.h"
 #include "H2_tools.h"
 
-typedef struct
-{
-    double mean_energy;   // Estimated mean energy of run j.
-    double mean_variance; // Estimated variance of the mean energy of run j.
-} sim_t;
-
 static sim_t simulate(
     double alpha,
     double delta,
@@ -46,6 +40,8 @@ static sim_t simulate(
 
     // Estimate the variance of the mean energy (Eq. 73).
     result.mean_variance = statistical_inefficiency * energy_variance / production_steps;
+
+    result.energy_gradient = 0.0; // Not calculated in this task.
 
     return result;
 }

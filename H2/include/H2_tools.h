@@ -10,6 +10,13 @@
 
 #include "H2_config.h"
 
+typedef struct
+{
+    double mean_energy;     // Estimated mean energy of run j.
+    double mean_variance;   // Estimated variance of the mean energy of run j.
+    double energy_gradient;
+} sim_t;
+
 bool metropolis_step(double positions[ATOM_ELECTRONS][3], const double alpha,
                      const double delta, gsl_rng *rng);
 
